@@ -13,14 +13,19 @@ const CARTA = [
   'Jesús'
 ];
 
-/* src: 'fotos/1.webp'. Las que no tengan src solo se ven en la vista previa;
-   Marce nunca ve espacios vacíos. date, location y objectPosition son opcionales. */
-const FOTOS = [
-  { src: '', caption: 'Contigo, siempre bonito', date: '', location: '', objectPosition: '50% 50%', alt: '' },
-  { src: '', caption: 'De mis días favoritos', date: '', location: '', objectPosition: '50% 50%', alt: '' },
-  { src: '', caption: 'Esa sonrisa tuya', date: '', location: '', objectPosition: '50% 50%', alt: '' },
-  { src: '', caption: 'Gracias por este momento', date: '', location: '', objectPosition: '50% 50%', alt: '' },
-  { src: '', caption: 'Y las que nos faltan', date: '', location: '', objectPosition: '50% 50%', alt: '' }
+/* Cada foto: { src: 'fotos/ella-1.webp', caption: '', date: '', location: '', objectPosition: '50% 50%', alt: '' }
+   Las que no tengan src solo se ven en la vista previa; Marce nunca ve espacios vacíos. */
+const vacias = (n, frases) => Array.from({ length: n }, (_, i) => ({ src: '', caption: frases[i] || '', date: '', location: '', objectPosition: '50% 50%', alt: '' }));
+const FOTOS_ELLA = vacias(7, ['Esa sonrisa tuya']);
+const FOTOS_JUNTOS = vacias(7, ['Contigo, siempre bonito', 'De mis días favoritos', 'Gracias por este momento', 'Y las que nos faltan']);
+const TITULO_ELLA = 'Así te veo yo', TITULO_JUNTOS = 'Momentos que me gusta guardar';
+
+/* Los libros del árbol: lomo, color y lo que dice al abrirlo */
+const LIBROS = [
+  { titulo: 'Sobre ti', color: '#a3182f', texto: 'Eres maravillosa e importante, incluso los días en que se te olvida.' },
+  { titulo: 'Para días grises', color: '#e2bd7c', texto: 'Nunca vas a estar sola en este mundo.' },
+  { titulo: 'Sin afán', color: '#f3c9c6', texto: 'Ojalá te sobren tardes para leer, y un buen café al lado.' },
+  { titulo: 'Lo que sigue', color: '#7c8a5c', texto: 'Que el 2027 sea de esas historias que uno no quiere soltar.' }
 ];
 
 /* No cambies los id: con ellos se guarda lo que ella marque */
@@ -42,7 +47,8 @@ const ir = id => {
   actual = id;
   for (const s of document.querySelectorAll('.escena')) s.classList.toggle('ver', s.id === id);
   document.body.classList.toggle('final', id === 'fin');
-  document.body.classList.toggle('galeria', id === 'fotos');
+  document.body.classList.toggle('galeria', id === 'ella' || id === 'juntos');
+  if (galerias[id]) galerias[id].entrar();
   if (id === 'fin') entrarAlCierre();
 };
 
@@ -138,7 +144,27 @@ const lluvia = n => { if (!quieto) for (let i = 0; i < n; i++) { const a = azar(
 const mota = (x, y, vx, vy, vida, r) => motas.push({ x, y, vx, vy, vida, t: 0, r, f: azar(0, 6) });
 const destello = (x, y, n) => { if (!quieto) for (let i = 0; i < n; i++) { const a = azar(0, 6.28), v = azar(20, 170); mota(x, y, Math.cos(a) * v, Math.sin(a) * v, azar(1, 2.6), azar(5, 13)); } };
 const fugaz = grande => { const v = grande ? 330 : azar(420, 640), a = azar(2.55, 2.8); fugaces.push({ x: azar(W * .7, W * 1.15), y: azar(-H * .04, H * .2), vx: Math.cos(a) * v, vy: Math.sin(a) * v, cola: grande ? 300 : azar(110, 190), g: grande ? 3 : 1.6, t: 0, vida: grande ? 2.4 : 1.2 }); };
-const cohete = () => { const x = azar(W * .1, W * .9), y = azar(H * .06, H * .32), c = ['#ffd98f', '#ff9fae', '#fff1d6'][azar(0, 3) | 0], v = azar(60, 120); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, q = v * (i % 2 ? 1 : .6); chispas.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, c }); } };
+/* Pirotecnia: sube un cohete, estalla y suena bajito, siempre por debajo de la canción */
+let subidas = [], ultimoTrueno = 0;
+const TRUENO = .05, CHISPORROTEO = .011;   // volumen de los efectos (la canción va a 1)
+const soplo = (t, dur, tipo, hz, vol, ataque) => {
+  const n = ac.sampleRate * dur | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (tipo === 'bandpass' ? (Math.random() < .02 ? 6 : .1) : 1);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = tipo; f.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+};
+const trueno = () => {
+  const t = performance.now();
+  if (!ac || ac.state !== 'running' || mudo || !suena || document.hidden || t - ultimoTrueno < 700) return;
+  ultimoTrueno = t; soplo(ac.currentTime + .12, 1.1, 'lowpass', 150, TRUENO * 2.4, .02); soplo(ac.currentTime + .3, 1.3, 'bandpass', 3200, CHISPORROTEO, .2);
+};
+const estallar = (x, y) => {
+  const c = ['#ffd98f', '#ff9fae', '#fff1d6', '#ff6f7f'][azar(0, 4) | 0], c2 = ['#fff1d6', '#e2bd7c'][azar(0, 2) | 0], v = azar(90, 170), n = 60;
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283, q = v * (i % 3 ? azar(.92, 1.05) : .52); chispas.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, c: i % 3 ? c : c2 }); }
+  destello(x, y, 8); trueno();
+};
+const cohete = () => subidas.push({ x: azar(W * .12, W * .88), y: H * .86, vy: -azar(.85, 1.1) * H, meta: azar(H * .07, H * .36), d: azar(-14, 14) });
 
 const cielo = t => {
   cx.fillStyle = '#fff1d6';
@@ -154,9 +180,9 @@ const cuadro = t => {
     cielo(t);
     for (const b of bokeh) { b.y -= b.v * d; if (b.y < -.08) { b.y = 1.08; b.x = Math.random(); } }
     if (t > proxFugaz) { fugaz(); proxFugaz = t + azar(1900, 4600); }
-    if (t > proxChispa) { cohete(); proxChispa = t + azar(2200, 4200); }
+    if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + azar(900, 2100); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
-  } else if (actual === 'carta' || actual === 'espera') {
+  } else if (actual === 'carta' || actual === 'espera' || actual === 'arbol') {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
   } else if (petalos.length < 12 && Math.random() < .03) petalo(azar(0, W), -12, azar(-12, 12), azar(28, 52));
 
@@ -183,7 +209,12 @@ const cuadro = t => {
     cx.drawImage(LUZ, f.x - f.g * 6, f.y - f.g * 6, f.g * 12, f.g * 12);
     if (f.g > 2 && Math.random() < .4) mota(f.x, f.y, azar(-14, 14), azar(4, 26), azar(.8, 1.9), azar(3, 6));
   }
-  cx.lineWidth = 1.5;
+  subidas = subidas.filter(u => {
+    u.y += u.vy * d; u.x += u.d * d; u.vy *= 1 - .5 * d;
+    cx.globalAlpha = .8; cx.strokeStyle = '#ffd98f'; cx.lineWidth = 1.8; cx.beginPath(); cx.moveTo(u.x, u.y); cx.lineTo(u.x - u.d * .05, u.y + 26); cx.stroke();
+    if (u.y <= u.meta) { estallar(u.x, u.y); return false; } return true;
+  });
+  cx.lineWidth = 1.7;
   chispas = chispas.filter(f => (f.t += d) < 1.9);
   for (const f of chispas) {
     f.vx *= 1 - 1.3 * d; f.vy = f.vy * (1 - 1.3 * d) + 26 * d; f.x += f.vx * d; f.y += f.vy * d;
@@ -192,11 +223,11 @@ const cuadro = t => {
   cx.globalAlpha = 1;
   requestAnimationFrame(cuadro);
 };
-const limpiarLienzo = () => { petalos = []; motas = []; chispas = []; fugaces = []; cx.clearRect(0, 0, W, H); };
+const limpiarLienzo = () => { petalos = []; motas = []; chispas = []; fugaces = []; subidas = []; cx.clearRect(0, 0, W, H); };
 const entrarAlCierre = () => {
   limpiarLienzo(); $('fin').scrollTop = 0;
   if (quieto) return cielo(0);
-  const t = performance.now(); proxFugaz = t + 3600; proxChispa = t + 2600; fugaz(true);
+  const t = performance.now(); proxFugaz = t + 3600; proxChispa = t + 1100; fugaz(true);
 };
 medir();
 addEventListener('resize', () => { medir(); if (quieto && actual === 'fin') cielo(0); });
@@ -213,7 +244,7 @@ $('sob').onclick = async () => {
   const c = ciclo, r = $('sob').getBoundingClientRect(); $('sob').classList.add('roto');
   destello(r.left + r.width / 2, r.top + r.height * .57, 34);
   await pausaDe(2400); if (c !== ciclo) return; ir('carta');
-  await pausaDe(1100); if (c === ciclo) escribir();
+  await pausaDe(1500); if (c === ciclo) escribir();
 };
 
 /* ---------- Carta ---------- */
@@ -232,22 +263,24 @@ CARTA.forEach((linea, n) => {
   $('texto').append(p);
 });
 const papel = $('papel');
+const punta = $('punta'), guardarPluma = () => { punta.hidden = true; $('dentro').append(punta); };
 let detenida = false, turno = 0, completa = false;
 const avance = v => { v = Math.max(0, Math.min(1, v || 0)); $('marca').style.setProperty('--p', v); $('marca').setAttribute('aria-valuenow', Math.round(v * 100)); };
 const segunScroll = () => { if (completa) { const m = papel.scrollHeight - papel.clientHeight; avance(m > 4 ? papel.scrollTop / m : 1); } };
 papel.addEventListener('scroll', segunScroll, { passive: true });
 const terminar = () => {
-  turno++; completa = true; letras.forEach(i => i.classList.add('s')); $('pluma').style.opacity = 0;
+  turno++; completa = true; letras.forEach(i => i.classList.add('s'));
+  guardarPluma();
   $('pausa').hidden = $('toda').hidden = true; $('mitad').classList.add('ver'); segunScroll();
 };
 const escribir = async () => {
   const yo = ++turno; if (quieto) return terminar();
-  const pluma = $('pluma'); let previo; pluma.style.opacity = 1;
+  let previo; punta.hidden = false;
   for (const [n, i] of letras.entries()) {
     while (detenida && yo === turno) await pausaDe(120);
     if (yo !== turno) return;
     const parrafo = i.closest('p');
-    pluma.style.transform = `translate(${i.offsetLeft + i.offsetWidth}px,${i.offsetTop + i.offsetHeight * .78 - 72}px)`;
+i.after(punta);   // la pluma va dentro del texto, pegada a la letra: no se puede quedar atrás
     if (previo && parrafo !== previo) { await pausaDe(520); if (yo !== turno) return; }
     previo = parrafo; i.classList.add('s'); avance(n / letras.length);
     const abajo = i.offsetTop + 110 - papel.clientHeight;
@@ -267,7 +300,7 @@ let dibujando = false, trazo = [], anterior = null;
 const completar = () => {
   if ($('mitad').classList.contains('lleno')) return;
   dibujando = false; $('mitad').classList.add('lleno'); corazon.setAttribute('aria-label', 'Un corazón completo');
-  $('pista').textContent = 'Ahora sí está completo'; $('aFotos').hidden = false; lluvia(60);
+  $('pista').textContent = 'Ahora sí está completo'; $('aFotos').textContent = rotulo(siguiente('carta')); $('aFotos').hidden = false; lluvia(60);
   try { navigator.vibrate?.(25); } catch (_) {}
 };
 const punto = e => {
@@ -281,10 +314,10 @@ corazon.addEventListener('pointermove', e => { if (dibujando) punto(e); });
 for (const n of ['pointerup', 'pointercancel']) corazon.addEventListener(n, () => { if (dibujando) { dibujando = false; $('pista').textContent = 'Vas bien, sigue los puntos hasta abajo'; } });
 $('ayuda').onclick = completar;
 
-/* ---------- Galería y visor ---------- */
-const riel = $('riel'), rollo = $('rollo'), visor = $('visor'), GIROS = [-3, 2, -1.5, 3, -2];
-const visibles = FOTOS.filter(f => f.src || previa);
-let figuras = [], cual = 0, cualV = 0;
+/* ---------- Galerías y visor ---------- */
+const rollo = $('rollo'), visor = $('visor'), GIROS = [-3, 2, -1.5, 3, -2], galerias = {};
+const suave = () => quieto ? 'auto' : 'smooth';
+const FLECHA = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${d}"/></svg>`;
 const contenido = (f, n, grande) => {
   if (f.src) {
     const i = new Image(); i.loading = 'lazy'; i.decoding = 'async'; i.alt = f.alt || f.caption || 'Foto ' + (n + 1);
@@ -298,44 +331,76 @@ const leyenda = f => {
   const c = document.createElement('figcaption'), s = document.createElement('small'), d = [f.date, f.location].filter(Boolean).join(' · ');
   c.textContent = f.caption || ''; if (d) { s.textContent = d; c.append(s); } return c;
 };
-visibles.forEach((f, n) => {
-  const g = document.createElement('figure'), m = document.createElement('button'), v = document.createElement('figure');
-  g.style.setProperty('--r', GIROS[n % 5] + 'deg'); m.className = 'marco'; m.setAttribute('aria-label', 'Ver en grande: ' + (f.alt || f.caption || 'foto ' + (n + 1)));
-  const chica = contenido(f, n); m.append(chica); g.append(m, leyenda(f)); riel.append(g);
-  v.append(contenido(f, n, true), leyenda(f)); rollo.append(v);
-  m.onclick = () => abrirVisor([...riel.children].indexOf(g));
-  /* Si una foto no carga, se quita en vez de verse rota */
-  chica.onerror = () => { g.remove(); v.remove(); figuras = [...riel.children]; centrar(); };
-});
-figuras = [...riel.children];
-const suave = () => quieto ? 'auto' : 'smooth';
-const centrar = () => {
-  if (!figuras.length) return;
-  const r = riel.getBoundingClientRect(), medio = r.left + r.width / 2; let d = 1e9;
-  figuras.forEach((g, i) => { const b = g.getBoundingClientRect(), q = Math.abs(b.left + b.width / 2 - medio); if (q < d) { d = q; cual = i; } });
-  figuras.forEach((g, i) => g.classList.toggle('c', i === cual));
-  $('cuenta').textContent = `${cual + 1} de ${figuras.length}`; $('ant').disabled = !cual; $('sig').disabled = cual >= figuras.length - 1;
-  $('ant').style.opacity = cual ? 1 : .3; $('sig').style.opacity = cual < figuras.length - 1 ? 1 : .3;
-};
-const llevar = (n, modo = suave()) => { const g = figuras[Math.max(0, Math.min(figuras.length - 1, n))]; if (g) riel.scrollTo({ left: g.offsetLeft + g.offsetWidth / 2 - riel.clientWidth / 2 - riel.offsetLeft, behavior: modo }); };
-riel.addEventListener('scroll', centrar, { passive: true });
-$('ant').onclick = () => llevar(cual - 1); $('sig').onclick = () => llevar(cual + 1);
-
+let cualV = 0, abierta = null;
 const flechasV = () => { cualV = Math.round(rollo.scrollLeft / (rollo.clientWidth || 1)); $('vAnt').hidden = !cualV; $('vSig').hidden = cualV >= rollo.children.length - 1; };
 const llevarV = (n, modo = suave()) => rollo.scrollTo({ left: Math.max(0, n) * rollo.clientWidth, behavior: modo });
-const abrirVisor = n => { visor.showModal(); llevarV(n, 'auto'); flechasV(); };
 rollo.addEventListener('scroll', flechasV, { passive: true });
 $('vAnt').onclick = () => llevarV(cualV - 1); $('vSig').onclick = () => llevarV(cualV + 1);
 $('cerrar').onclick = () => visor.close();
-visor.addEventListener('close', () => llevar(cualV, 'auto'));
+visor.addEventListener('close', () => abierta.llevar(cualV, 'auto'));
+
+const galeria = (id, titulo, fotos) => {
+  const caja = $(id);
+  caja.innerHTML = `<h2></h2><div class="riel" tabindex="0" role="region" aria-label="Fotos, desliza para pasar"></div><div class="pie"><div class="nav"><button aria-label="Foto anterior">${FLECHA('m15 4-8 8 8 8')}</button><span class="cuenta" aria-live="polite"></span><button aria-label="Foto siguiente">${FLECHA('m9 4 8 8-8 8')}</button></div><button class="boton"></button></div>`;
+  caja.querySelector('h2').textContent = titulo;
+  const riel = caja.querySelector('.riel'), [ant, sig] = caja.querySelectorAll('.nav button'), boton = caja.querySelector('.boton');
+  const figs = () => [...riel.children], g = { cual: 0 };
+  g.hay = () => riel.children.length > 0;
+  g.centrar = () => {
+    const f = figs(), r = riel.getBoundingClientRect(), medio = r.left + r.width / 2; let d = 1e9;
+    f.forEach((x, i) => { const b = x.getBoundingClientRect(), q = Math.abs(b.left + b.width / 2 - medio); if (q < d) { d = q; g.cual = i; } });
+    f.forEach((x, i) => x.classList.toggle('c', i === g.cual));
+    caja.querySelector('.cuenta').textContent = `${g.cual + 1} de ${f.length}`;
+    ant.disabled = !g.cual; sig.disabled = g.cual >= f.length - 1;
+  };
+  g.llevar = (n, modo = suave()) => { const f = figs(), x = f[Math.max(0, Math.min(f.length - 1, n))]; if (x) riel.scrollTo({ left: x.offsetLeft + x.offsetWidth / 2 - riel.clientWidth / 2 - riel.offsetLeft, behavior: modo }); };
+  g.entrar = () => { boton.textContent = rotulo(siguiente(id)); g.centrar(); };
+  g.reiniciar = () => { riel.scrollLeft = 0; };
+  fotos.filter(f => f.src || previa).forEach((f, n) => {
+    const x = document.createElement('figure'), m = document.createElement('button'), chica = contenido(f, n);
+    x.foto = f; x.style.setProperty('--r', GIROS[n % 5] + 'deg'); m.className = 'marco'; m.setAttribute('aria-label', 'Ver en grande: ' + (f.alt || f.caption || 'foto ' + (n + 1)));
+    m.append(chica); x.append(m, leyenda(f)); riel.append(x);
+    chica.onerror = () => { x.remove(); g.centrar(); };   // si una foto no carga, se quita en vez de verse rota
+    m.onclick = () => {
+      abierta = g; rollo.replaceChildren(...figs().map((y, i) => { const v = document.createElement('figure'); v.append(contenido(y.foto, i, true), leyenda(y.foto)); return v; }));
+      visor.showModal(); llevarV(figs().indexOf(x), 'auto'); flechasV();
+    };
+  });
+  riel.addEventListener('scroll', g.centrar, { passive: true });
+  ant.onclick = () => g.llevar(g.cual - 1); sig.onclick = () => g.llevar(g.cual + 1); boton.onclick = () => ir(siguiente(id));
+  galerias[id] = g;
+};
+/* Una galería sin fotos se salta */
+const siguiente = de => ['carta', 'ella', 'juntos', 'arbol'].find((id, i, o) => i > o.indexOf(de) && (!galerias[id] || galerias[id].hay()));
+const rotulo = id => id === 'arbol' ? 'Mira debajo del árbol' : actual === 'carta' ? 'Ver las fotos' : 'Hay más fotos';
+galeria('ella', TITULO_ELLA, FOTOS_ELLA); galeria('juntos', TITULO_JUNTOS, FOTOS_JUNTOS);
 addEventListener('keydown', e => {
-  if (!/^Arrow(Left|Right)$/.test(e.key) || actual !== 'fotos') return;
-  e.preventDefault(); const s = e.key === 'ArrowLeft' ? -1 : 1; visor.open ? llevarV(cualV + s) : llevar(cual + s);
+  const g = galerias[actual]; if (!g || !/^Arrow(Left|Right)$/.test(e.key)) return;
+  e.preventDefault(); const s = e.key === 'ArrowLeft' ? -1 : 1; visor.open ? llevarV(cualV + s) : g.llevar(g.cual + s);
 });
-/* Sin fotos todavía, la carta lleva directo al cierre */
-if (!figuras.length) $('aFotos').textContent = $('aFin').textContent;
-$('aFotos').onclick = () => { if (!figuras.length) return ir('fin'); ir('fotos'); centrar(); };
+$('aFotos').onclick = () => ir(siguiente('carta'));
 $('aFin').onclick = () => ir('fin');
+
+/* ---------- El árbol y los libros ---------- */
+const abierto = $('abierto'), LEE = $('lee').textContent;
+LIBROS.forEach((l, n) => {
+  const b = document.createElement('button'), t = document.createElement('span');
+  b.style.cssText = `--c:${l.color};--t:${/a3182f|7c8a5c/.test(l.color) && n === 0 ? '#fffaf0' : '#2b0612'};--h:${[118, 130, 108, 124][n % 4]}px`;
+  b.setAttribute('aria-label', 'Abrir el libro ' + l.titulo); t.textContent = l.titulo; b.append(t);
+  b.onclick = async () => {
+    const c = ciclo; b.classList.add('sale'); const r = b.getBoundingClientRect(); destello(r.left + r.width / 2, r.top, 16);
+    await pausaDe(480); if (c !== ciclo || actual !== 'arbol' || abierto.open) return;
+    $('lTit').textContent = l.titulo; $('lTex').textContent = l.texto; abierto.style.setProperty('--c', l.color); abierto.showModal();
+  };
+  $('libros').append(b);
+});
+$('guardar').onclick = () => abierto.close();
+abierto.addEventListener('click', e => { if (e.target === abierto) abierto.close(); });
+abierto.addEventListener('close', () => {
+  document.querySelectorAll('#libros .sale').forEach(b => { b.classList.remove('sale'); b.classList.add('leido'); });
+  const f = LIBROS.length - document.querySelectorAll('#libros .leido').length;
+  $('lee').textContent = f ? `Te ${f === 1 ? 'queda un libro' : 'quedan ' + f + ' libros'}` : 'Los leíste todos';
+});
 
 /* ---------- Próximo capítulo ---------- */
 const CLAVE = 'para-marce-planes-2027';
@@ -361,10 +426,12 @@ $('otra').onclick = e => {
   ciclo++; turno++; detenida = completa = dibujando = false; anterior = null; trazo = []; tocados.clear();
   pararMusica(); limpiarLienzo();
   document.body.classList.add('quieta');   // todo vuelve a su sitio sin animarse al revés
-  letras.forEach(i => i.classList.remove('s')); $('pluma').style.opacity = 0; $('pausa').textContent = 'Pausar';
+  letras.forEach(i => i.classList.remove('s')); guardarPluma(); $('pausa').textContent = 'Pausar';
   $('regalo').classList.remove('suelta'); $('sob').classList.remove('roto'); $('mitad').className = '';
   $('trazo').setAttribute('points', ''); $('pista').textContent = PISTA; corazon.setAttribute('aria-label', 'Un corazón a medio dibujar');
-  $('pausa').hidden = $('toda').hidden = false; $('aFotos').hidden = true; papel.scrollTop = 0; riel.scrollLeft = 0; avance(0);
+  $('pausa').hidden = $('toda').hidden = false; $('aFotos').hidden = true; papel.scrollTop = 0; avance(0);
+  for (const g of Object.values(galerias)) g.reiniciar();
+  document.querySelectorAll('#libros button').forEach(b => b.classList.remove('sale', 'leido')); $('lee').textContent = LEE;
   void document.body.offsetWidth; document.body.classList.remove('quieta');
   ir('regalo');
 };
