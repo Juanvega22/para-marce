@@ -1,295 +1,118 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
 <meta charset="utf-8">
 <title>Para Marce</title>
-<meta name="claude:search" content="Tarjeta interactiva de agradecimiento y feliz año 2027 para abrir en el celular. Se desata un moño, se rompe un sello de lacre, una carta se escribe sola, se completa un corazón con el dedo, se pasa un carrusel de fotos y termina con fuegos artificiales. Regalo digital, carta de amor, invitación animada en vino, marfil y dorado.">
-<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Carta interactiva de fin de año para abrir en el celular: un regalo con moño, un sobre con sello de lacre, una carta que se escribe sola, un corazón por completar, una galería de fotos y un cierre nocturno con estrellas fugaces. Tiene cuenta regresiva hasta la hora de apertura.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Caveat:wght@500;600&display=swap">
-<style>
-:root{--vino:#5a1027;--hondo:#2b0612;--rosa:#f3c9c6;--papel:#f6ead6;--oro:#e2bd7c;--tinta:#4a1222;--lacre:#a3182f}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color-scheme:dark;background:var(--hondo);color:var(--papel);font:400 17px/1.5 "Bodoni Moda",Didot,Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2,p{margin:0;font-weight:400}
-button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:2px solid var(--oro);outline-offset:4px}
-.boton{background:var(--papel);color:var(--tinta);border-radius:99px;padding:10px 30px;font-size:18px;box-shadow:0 10px 26px #0007}
-.fondo{position:fixed;inset:0;transition:opacity 1.6s}
-#saten{background:
- linear-gradient(112deg,transparent 8%,#ffb4b01c 17%,transparent 27%,#0004 38%,transparent 48%,#ffb4b024 58%,transparent 68%,#0005 80%,transparent 92%),
- linear-gradient(97deg,#0003,transparent 22%,#ff9aa018 34%,transparent 46%,#0004 62%,transparent 78%),
- radial-gradient(120% 80% at 50% 30%,#861a3a,var(--vino) 48%,var(--hondo))}
-#noche{opacity:0;background:linear-gradient(#0d0716,#2a0a26 48%,#6b1b38 82%,#b0503f)}
-#noche svg{position:absolute;bottom:0;width:100%;height:24%}
-.final #noche{opacity:1}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.final #fx{z-index:0}
-.escena{position:fixed;inset:0;z-index:1;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
-.escena.ver{opacity:1;visibility:visible;transition:opacity .9s}
-#musica{position:fixed;z-index:9;right:10px;top:10px;width:44px;height:44px;padding:11px;border-radius:50%;background:#2b061288;display:none}
-#musica.on{display:block}#musica.mudo .onda{display:none}#musica:not(.mudo) .raya{display:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2b0612">
+<meta name="description" content="Ábrelo con calma.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Hay algo aquí para ti">
+<meta property="og:description" content="Ábrelo con calma.">
+<meta property="og:url" content="https://juanvega22.github.io/para-marce/">
+<meta property="og:image" content="https://juanvega22.github.io/para-marce/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un regalo color vino con un moño marfil">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<div class="fondo" id="saten"></div>
-<div class="fondo" id="noche"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52Q60 22 130 46T260 38T400 30V100H0Z" fill="#3a0d24"/><path d="M0 74Q90 48 190 70T400 60V100H0Z" fill="#1c0613"/></svg></div>
-<canvas id="fx" aria-hidden="true"></canvas>
-<button id="musica" aria-label="Silenciar o activar la música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500Z"/><path class="onda" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="raya" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="l" cx=".36" cy=".3"><stop stop-color="#d8485a"/><stop offset=".5" stop-color="#a3182f"/><stop offset="1" stop-color="#6d0c1f"/></radialGradient>
+ <symbol id="selloM" viewBox="0 0 100 100"><path d="M50 3c12-2 15 6 25 9s16 8 17 18 7 14 4 25-4 13-9 21-10 14-21 15-12 7-24 4-14-1-22-9S6 74 5 62-1 45 5 35s4-18 14-22S37 5 50 3Z" fill="url(#l)"/><circle cx="50" cy="50" r="31" fill="#8c1127" stroke="#e06a77" stroke-opacity=".5" stroke-width="1.5"/><text x="50" y="64" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="42" fill="#f0a3a6">M</text></symbol>
+ <symbol id="esquina" viewBox="0 0 44 44"><path d="M2 42V12Q2 2 12 2h30M8 34V16q0-8 8-8h18M8 8l9 9" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="19" cy="19" r="1.8" fill="currentColor"/></symbol>
+</defs></svg>
 
-<!-- 1. El regalo -->
-<style>
-#regalo{overflow:hidden}
-.solapa{position:absolute;inset:0;transition:transform 1.3s .55s cubic-bezier(.6,0,.3,1);filter:drop-shadow(0 6px 14px #0008)}
-.solapa i{position:absolute;inset:0;background:linear-gradient(160deg,#8e2142,#641430 60%,#4a0c22)}
-.solapa.ab i{background:linear-gradient(20deg,#4a0c22,#701733);clip-path:polygon(0 100%,100% 100%,100% 74%,50% 36%,0 74%)}
-.solapa.ar i{clip-path:polygon(0 0,100% 0,100% 22%,50% 46%,0 22%)}
-.cinta{position:absolute;background:linear-gradient(90deg,#d9b9a0,#fff3e2 45%,#e5c9b0 60%,#c9a288);transition:transform .8s .25s ease-in}
-.cinta.v{left:50%;width:18px;margin-left:-9px;top:0;bottom:0;transform-origin:top}
-.cinta.h{top:38%;height:18px;margin-top:-9px;left:0;right:0;background:linear-gradient(#d9b9a0,#fff3e2 45%,#e5c9b0 60%,#c9a288);transform-origin:left}
-#mono{position:absolute;left:50%;top:38%;width:230px;margin:-92px 0 0 -115px;transition:transform .7s ease-in,opacity .5s .2s;filter:drop-shadow(0 8px 8px #0007)}
-#etiqueta{position:absolute;left:50%;top:calc(38% + 34px);width:190px;margin-left:-95px;padding:42px 14px 24px;text-align:center;border-radius:14px 14px 6px 6px;background:linear-gradient(155deg,#fbf1e0,#ecd9bd);color:var(--tinta);box-shadow:0 18px 30px #0008,inset 0 0 0 6px #fbf1e0,inset 0 0 0 7px #b98a5a88;transform-origin:50% 14px;animation:mecer 5s ease-in-out infinite;transition:translate 1s .15s cubic-bezier(.5,0,.8,.4),rotate 1s .15s}
-#etiqueta::before{content:"";position:absolute;left:50%;top:14px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#54102a;box-shadow:0 0 0 3px var(--oro)}
-#etiqueta h1{font-size:46px;line-height:1.1}#etiqueta p{font-style:italic;font-size:18px}
-#abrir{position:absolute;left:50%;bottom:max(9%,26px);translate:-50%;animation:latir 2.4s infinite}
-@keyframes mecer{50%{transform:rotate(3deg)}0%,100%{transform:rotate(-3deg)}}
-@keyframes latir{50%{transform:scale(1.05)}}
-.suelta #mono{transform:translateY(60px) scale(1.5,.2);opacity:0}
-.suelta .v{transform:scaleY(0)}.suelta .h{transform:scaleX(0)}
-.suelta #etiqueta{translate:0 110vh;rotate:24deg}
-.suelta .ar{transform:translateY(-70%)}.suelta .ab{transform:translateY(80%)}
-.suelta #abrir{opacity:0}
-</style>
-<section class="escena ver" id="regalo">
+<div class="fondo" id="saten"></div>
+<div class="fondo" id="noche"><div class="nube" style="bottom:31%"></div><div class="nube" style="bottom:22%;animation-duration:28s"></div>
+ <svg viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 74Q70 34 140 62T268 50T400 40V130H0Z" fill="#6b1b38" opacity=".75"/><path d="M0 84Q60 54 130 78T260 70T400 62V130H0Z" fill="#3a0d24"/><path d="M0 106Q90 80 190 102T400 92V130H0Z" fill="#1c0613"/>
+ <g fill="#ffd98f"><circle cx="148" cy="88" r=".9"/><circle cx="158" cy="91" r=".8"/><circle cx="172" cy="87" r=".9"/><circle cx="181" cy="92" r=".7"/><circle cx="214" cy="84" r=".9"/><circle cx="226" cy="89" r=".8"/><circle cx="318" cy="80" r=".9"/><circle cx="331" cy="84" r=".8"/><circle cx="62" cy="82" r=".8"/></g></svg></div>
+<canvas id="fx" role="img" aria-label="Pétalos y luces que flotan suavemente"></canvas>
+<button id="musica" aria-label="Silenciar la música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500Z"/><path class="onda" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="raya" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+
+<main>
+<!-- 0. Espera hasta la hora programada -->
+<section class="escena" id="espera" aria-labelledby="tEspera">
+ <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#selloM"/></svg>
+ <h2 id="tEspera">Aún no es hora, Marce.</h2>
+ <div id="reloj" role="timer" aria-label="Tiempo que falta para abrir la carta"><div><b id="cD">0</b><span>días</span></div><div><b id="cH">00</b><span>horas</span></div><div><b id="cM">00</b><span>min</span></div><div><b id="cS">00</b><span>seg</span></div></div>
+ <p>Vuelve justo antes de que empiece el 2027.</p>
+</section>
+
+<!-- 1. Portada -->
+<section class="escena" id="regalo">
  <div class="solapa ab"><i></i></div><div class="solapa ar"><i></i></div>
  <div class="cinta v"></div><div class="cinta h"></div>
  <svg id="mono" viewBox="0 0 230 190" aria-hidden="true">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5e6"/><stop offset=".55" stop-color="#ecd2ba"/><stop offset="1" stop-color="#bd9279"/></linearGradient></defs>
-  <g fill="url(#g)"><path d="M108 96C92 118 70 134 44 178l20-6 10 14C88 150 108 128 119 104Z"/><path d="M122 96c16 22 38 38 64 82l-20-6-10 14C142 150 122 128 111 104Z"/>
-  <path d="M112 92C92 48 40 22 20 46S46 118 112 98Z"/><path d="M118 92c20-44 72-70 92-46s-26 72-92 52Z"/></g>
+  <g fill="url(#g)"><path d="M108 96C92 118 70 134 44 178l20-6 10 14C88 150 108 128 119 104Z"/><path d="M122 96c16 22 38 38 64 82l-20-6-10 14C142 150 122 128 111 104Z"/><path d="M112 92C92 48 40 22 20 46S46 118 112 98Z"/><path d="M118 92c20-44 72-70 92-46s-26 72-92 52Z"/></g>
   <g fill="#8d5a4d" opacity=".5"><path d="M106 90C84 64 54 48 42 58s16 38 64 34Z"/><path d="M124 90c22-26 52-42 64-32s-16 38-64 34Z"/></g>
   <rect x="100" y="78" width="30" height="32" rx="10" fill="url(#g)"/><path d="M108 82q-3 12 0 24M121 82q3 12 0 24" stroke="#a67863" fill="none" opacity=".6"/>
  </svg>
- <div id="etiqueta"><p>Para ti,</p><h1>Marce</h1><p>para el 2027</p></div>
+ <div id="etiqueta"><h1><span>Para ti,</span> Marce</h1><p>Un pedacito de nuestro año <span>2026 → 2027</span></p></div>
  <button class="boton" id="abrir">Desatar el moño</button>
 </section>
 
-<!-- 2. El sobre -->
-<style>
-#sobre{display:grid;place-content:center;justify-items:center;gap:34px;text-align:center}
-#sobre h2{font-size:34px;line-height:1.1}
-.sob{position:relative;width:min(88vw,430px);aspect-ratio:1.42;perspective:1100px;padding:0;filter:drop-shadow(0 24px 30px #0009)}
-.sob>*{position:absolute;inset:0;display:block}
-.atras{background:#cdb591}
-.hoja{inset:5% 5% 6%!important;background:linear-gradient(#fffaf0,#f3e5cc);transition:transform 1.1s .75s cubic-bezier(.4,0,.2,1)}
-.lados{background:linear-gradient(90deg,#efdfc4,#e3cda9 50%,#efdfc4);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
-.bajo{background:linear-gradient(#fbf0dc,#ecd9b9);clip-path:polygon(0 100%,50% 46%,100% 100%)}
-.tapa{transform-origin:top;transition:transform .8s .25s ease-in;filter:drop-shadow(0 4px 5px #6b3a2a66)}
-.tapa::before{content:"";position:absolute;inset:0;background:linear-gradient(#f4e6cc,#fdf4e3);clip-path:polygon(0 0,100% 0,50% 60%)}
-.sello{inset:auto!important;left:50%!important;top:57%!important;width:92px;height:92px;margin:-46px;transition:transform .5s,opacity .4s;filter:drop-shadow(0 5px 5px #4a122288);animation:latir 2.4s infinite}
-.sob.roto+p{opacity:0;transition:opacity .4s}.roto .sello{animation:none;transform:scale(1.35) rotate(14deg);opacity:0}
-.roto .tapa{transform:rotateX(178deg);z-index:-1}.roto .hoja{transform:translateY(-58%)}
-</style>
+<!-- 2. Sobre -->
 <section class="escena" id="sobre">
  <h2>Tienes una carta</h2>
- <button class="sob" id="sob" aria-label="Romper el sello y abrir la carta">
-  <span class="atras"></span><span class="hoja"></span><span class="lados"></span><span class="bajo"></span><span class="tapa"></span>
-  <svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="l" cx=".36" cy=".3"><stop stop-color="#d8485a"/><stop offset=".5" stop-color="#a3182f"/><stop offset="1" stop-color="#6d0c1f"/></radialGradient></defs>
-  <path d="M50 3c12-2 15 6 25 9s16 8 17 18 7 14 4 25-4 13-9 21-10 14-21 15-12 7-24 4-14-1-22-9S6 74 5 62-1 45 5 35s4-18 14-22S37 5 50 3Z" fill="url(#l)"/>
-  <circle cx="50" cy="50" r="31" fill="#8c1127" stroke="#e06a77" stroke-opacity=".5" stroke-width="1.500"/><text x="50" y="64" text-anchor="middle" font-family="Bodoni Moda,Didot,serif" font-style="italic" font-size="40" fill="#f0a3a6">M</text></svg>
+ <button class="sob" id="sob" aria-label="Sello con la letra M. Tócalo para abrir la carta">
+  <span class="atras"></span><span class="hoja"></span><span class="lados"></span><span class="bajo"></span><span class="tapa"></span><span class="aura"></span>
+  <svg class="sello" aria-hidden="true"><use href="#selloM"/></svg>
  </button>
  <p>Toca el sello para abrirla</p>
 </section>
 
-<!-- 3. La carta -->
-<style>
-#carta{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:62px 14px 0;justify-items:center}
-#papel{width:100%;max-width:560px;overflow-y:auto;overscroll-behavior:contain;color:var(--tinta);background:repeating-linear-gradient(2deg,#8a5a3a08 0 1px,transparent 1px 4px),linear-gradient(170deg,#fffaf0,#f3e4ca);border-radius:3px;box-shadow:0 20px 40px #0008}
-#dentro{position:relative;padding:30px 24px 40px;font:500 26px/1.36 Caveat,cursive}
-#dentro p{margin-bottom:.72em}#dentro .n{font-size:40px;line-height:1.1}
-#dentro b{font-weight:inherit;display:inline-block;white-space:nowrap}
-#dentro i{font-style:normal;opacity:0;transition:opacity .22s}#dentro i.s{opacity:1}
-.flor{position:absolute;right:8px;top:8px;width:104px;opacity:.92}
-#pluma{position:absolute;left:0;top:0;width:74px;height:74px;pointer-events:none;transition:transform .09s linear,opacity .4s;opacity:0;filter:drop-shadow(8px 10px 5px #4a122255)}
-#mitad{text-align:center;opacity:0;visibility:hidden;transition:opacity 1s}#mitad.ver{opacity:1;visibility:visible}
-#cora{display:block;width:min(100%,270px);margin:auto;touch-action:none;cursor:crosshair;overflow:visible}
-#relleno{opacity:0;transition:opacity 1.2s;transform-origin:100px 95px}
-.lleno #relleno{opacity:1;animation:palpita 1.3s 1s infinite}
-@keyframes palpita{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.06)}28%{transform:scale(.99)}}
-.lleno #punt,.lleno #trazo{display:none}#der{opacity:0}.lleno #der{opacity:1}
-#mitad small{display:block;font-size:24px}
-#mitad button{font:500 21px Caveat;text-decoration:underline;text-underline-offset:4px;color:#7a3a48}
-.lleno button{display:none}
-#barra{display:flex;gap:10px;align-items:center;justify-content:center;min-height:78px}
-#barra button{padding:8px 18px;font-size:17px}
-</style>
+<!-- 3. Carta -->
 <section class="escena" id="carta">
- <div id="papel" tabindex="0" aria-label="Carta para Marce"><div id="dentro">
-  <svg class="flor" viewBox="0 0 110 110" aria-hidden="true"><path d="M20 104C44 84 58 66 68 40M40 86q-20-2-26-16 18-2 26 16M54 66q22 4 32-8-18-10-32 8" fill="#7c8a5c" stroke="#66744a" stroke-width="1.500"/><g id="pet" fill="#c8455d" stroke="#99243c" stroke-width=".8"></g><circle cx="70" cy="34" r="7" fill="#e2bd7c"/></svg>
+ <div id="libro"><div id="papel" tabindex="0" role="region" aria-label="Carta para Marce"><div id="dentro">
+  <p class="capitulo">Capítulo 2026</p>
+  <svg class="flor" viewBox="0 0 110 110" aria-hidden="true"><path d="M20 104C44 84 58 66 68 40M40 86q-20-2-26-16 18-2 26 16M54 66q22 4 32-8-18-10-32 8" fill="#7c8a5c" stroke="#66744a" stroke-width="1.5"/><g id="pet" fill="#c8455d" stroke="#99243c" stroke-width=".8"></g><circle cx="70" cy="34" r="7" fill="#e2bd7c"/></svg>
   <div id="texto"></div>
   <div id="mitad"><svg id="cora" viewBox="0 0 200 190" role="img" aria-label="Un corazón a medio dibujar">
    <path id="relleno" d="M100 52C86 14 22 12 20 66C18 112 70 140 100 172C130 140 182 112 180 66C178 12 114 14 100 52Z" fill="#c22a45"/>
    <g fill="none" stroke="#a3182f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100 52C86 14 22 12 20 66C18 112 70 140 100 172"/>
-   <path id="punt" d="M100 52C114 14 178 12 180 66C182 112 130 140 100 172" stroke-width="3" stroke-dasharray=".1 8.500"/><polyline id="trazo"/><path id="der" d="M100 52C114 14 178 12 180 66C182 112 130 140 100 172"/></g></svg>
-   <small id="pista">Esta mitad te toca a ti: dibújala con el dedo</small><button id="ayuda">Complétalo por mí</button></div>
-  <svg id="pluma" viewBox="0 0 74 74" aria-hidden="true"><path d="M2 72 9 50 20 61Z" fill="#e2bd7c" stroke="#94682f"/><path d="M2 72 13 57" stroke="#5a1027"/><path d="M9 50 58 5q8-5 11 1t-2 10L20 61Z" fill="#5a1027"/><path d="m16 46 42-39" stroke="#c4627a" stroke-width="2.500" stroke-linecap="round"/><path d="m24 37 10 11 4-4-10-11Z" fill="#e2bd7c"/></svg>
- </div></div>
+   <path id="punt" d="M100 52C114 14 178 12 180 66C182 112 130 140 100 172" stroke-width="3" stroke-dasharray=".1 8.5"/><polyline id="trazo"/><path id="der" d="M100 52C114 14 178 12 180 66C182 112 130 140 100 172"/></g></svg>
+   <p id="pista" aria-live="polite">Esta mitad te toca a ti: dibújala con el dedo</p><button id="ayuda">Complétalo por mí</button></div>
+  <svg id="pluma" viewBox="0 0 74 74" aria-hidden="true"><path d="M2 72 9 50 20 61Z" fill="#e2bd7c" stroke="#94682f"/><path d="M2 72 13 57" stroke="#5a1027"/><path d="M9 50 58 5q8-5 11 1t-2 10L20 61Z" fill="#5a1027"/><path d="m16 46 42-39" stroke="#c4627a" stroke-width="2.5" stroke-linecap="round"/><path d="m24 37 10 11 4-4-10-11Z" fill="#e2bd7c"/></svg>
+ </div></div><div id="marca" role="progressbar" aria-label="Progreso de lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
  <div id="barra"><button id="pausa">Pausar</button><button id="toda">Leer completa</button><button class="boton" id="aFotos" hidden>Ver las fotos</button></div>
 </section>
 
-<!-- 4. Las fotos -->
-<style>
-#fotos{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:64px 0 0;text-align:center}
-#fotos h2{font-size:36px;line-height:1.1;padding:0 20px}
-#riel{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:center;padding:0 calc(50% - min(39vw,170px,25vh));scrollbar-width:none}
-#riel::-webkit-scrollbar{display:none}
-#riel figure{flex:none;width:min(78vw,340px,50vh);margin:0;padding:12px 12px 0;scroll-snap-align:center;background:#fffaf0;color:var(--tinta);box-shadow:0 18px 34px #0009;transition:transform .6s,opacity .6s;transform:scale(.88) rotate(var(--r));opacity:.55}
-#riel figure.c{transform:rotate(calc(var(--r)*.35));opacity:1}
-.marco{position:relative;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(150deg,#8e2142,#4a0c22)}
-.marco img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.marco img.f{object-fit:cover;filter:blur(18px) brightness(.75);transform:scale(1.2)}
-.marco div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--rosa)}
-.marco div svg{width:74px}
-figcaption{font:500 25px/1.15 Caveat,cursive;padding:11px 4px 15px;min-height:56px}
-.nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px 6px}
-.nav>button:not(.boton){width:48px;height:48px;padding:13px}
-#pie{padding-bottom:22px}#cuenta{min-width:72px}
-</style>
+<!-- 4. Galería -->
 <section class="escena" id="fotos">
- <h2>Fotos muy lindas</h2>
- <div id="riel" tabindex="0" aria-label="Carrusel de fotos"></div>
- <div id="pie"><div class="nav"><button id="ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800"><path d="m15 4-8 8 8 8"/></svg></button><span id="cuenta"></span><button id="sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800"><path d="m9 4 8 8-8 8"/></svg></button></div>
+ <h2>Momentos que me gusta guardar</h2>
+ <div id="riel" tabindex="0" role="region" aria-label="Galería de fotos"></div>
+ <div id="pie"><div class="nav"><button id="ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 4-8 8 8 8"/></svg></button><span id="cuenta" aria-live="polite"></span><button id="sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 4 8 8-8 8"/></svg></button></div>
  <button class="boton" id="aFin">Una última cosa</button></div>
 </section>
 
-<!-- 5. Feliz año -->
-<style>
-#fin{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px 16vh;text-shadow:0 2px 18px #0d0716}
-#fin h2{font-size:52px;line-height:1.05}
-#fin strong{display:block;font-weight:400;font-size:min(35vw,190px);line-height:1;color:var(--oro)}
-#fin p{font-size:20px;max-width:18em;margin:14px 0}
-#fin .firma{font:600 34px/1.1 Caveat,cursive;color:var(--rosa)}
-#otra{position:absolute;bottom:20px;padding:8px 20px;text-decoration:underline;text-underline-offset:5px}
-</style>
+<!-- 5. Cierre -->
 <section class="escena" id="fin">
- <h2>Feliz año, Marce<strong>2027</strong></h2>
- <p>Gracias por este año. Que el que viene te trate tan bonito como tú me tratas a mí.</p>
- <p class="firma">Con todo mi cariño, Jesús</p>
- <button id="otra">Volver a abrirla</button>
+ <div class="postal e" style="--d:2.0s">
+  <svg viewBox="0 0 44 44" aria-hidden="true"><use href="#esquina"/></svg><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#esquina"/></svg><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#esquina"/></svg><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#esquina"/></svg>
+  <h2 class="e" style="--d:2.4s">Feliz año, Marce</h2>
+  <p id="anio">2027</p>
+  <svg class="estrella e" style="--d:3.3s" viewBox="0 0 150 20" aria-hidden="true"><path d="M0 10h58M92 10h58" stroke="currentColor"/><path d="M75 0q1.500 8.500 10 10-8.500 1.500-10 10-1.500-8.500-10-10 8.500-1.500 10-10Z" fill="currentColor"/></svg>
+  <p class="e" style="--d:3.6s">Gracias por este año. Que el que viene te trate tan bonito como tú me tratas a mí.</p>
+  <p class="firma e" style="--d:4.1s">Con todo mi cariño,<br>Jesús</p>
+ </div>
+ <div class="creditos e" style="--d:4.8s"><p>Escena post-créditos</p><h3>Próximo capítulo: 2027</h3><div id="planes" role="group" aria-label="Planes para el 2027"></div><p id="nota" aria-live="polite"></p></div>
+ <button id="otra" class="e" style="--d:5.2s">Volver a abrirla</button>
 </section>
+</main>
 
-<script>
-{
-/* ====== LO QUE SE EDITA ====== */
-const CARTA=[
- 'Marce,',
- 'Antes de que se acabe el año quería escribirte esto con calma.',
- 'Gracias. Por tu compañía, por escucharme, por tu risa y por estar. Cuando pienso en lo mejor que me dejó este año, sales tú.',
- 'Para el 2027 te deseo salud, tranquilidad y muchos motivos para reírte. Que se te cumpla eso que pides en silencio.',
- 'Y si puedo pedir algo yo, pido seguir teniéndote cerca.',
- 'Feliz año, Marce.',
- 'Jesús'
-];
-/* Cada foto: {src:'fotos/1.jpg', texto:'...'}. Sin src se ve un espacio reservado. */
-const FOTOS=[
- {texto:'Contigo, siempre bonito'},
- {texto:'De mis días favoritos'},
- {texto:'Esa sonrisa tuya'},
- {texto:'Gracias por este momento'},
- {texto:'Y las que nos faltan'}
-];
-/* ============================= */
-const $=i=>document.getElementById(i),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const espera=ms=>new Promise(r=>setTimeout(r,quieto?0:ms));
-let actual='regalo';
-const ir=id=>{for(const s of document.querySelectorAll('.escena'))s.classList.toggle('ver',s.id===id);actual=id;document.body.classList.toggle('final',id==='fin');$('fx').style.zIndex=id==='fotos'?0:''};
-
-/* Canción: si existe cancion.mp3 junto a esta página, suena esa en bucle. Si no, un piano original. */
-const pista=new Audio();pista.loop=true;pista.preload='auto';pista.src='cancion.mp3';let suena='';
-let ac,sal,mudo=false,paso=0,prox=0,reloj;
-const ACORDES=[[38,57,62,66],[35,54,59,62],[43,59,62,67],[45,57,61,64],[38,57,62,66],[42,57,61,66],[43,59,62,66],[45,59,62,64]];
-const MELO=[78,0,0,76,0,74, 74,0,0,73,0,71, 71,0,74,0,79,0, 76,0,0,0,0,0, 78,0,0,81,0,78, 76,0,0,73,0,0, 74,0,71,0,74,0, 73,0,0,0,0,0];
-const nota=(m,t,v,d)=>{const f=440*2**((m-69)/12),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+d);g.connect(sal);
- for(const[k,a,ty]of[[1,1,'triangle'],[2,.22,'sine'],[3,.07,'sine']]){const o=ac.createOscillator(),q=ac.createGain();o.type=ty;o.frequency.value=f*k;q.gain.value=a;o.connect(q).connect(g);o.start(t);o.stop(t+d)}};
-const tocar=()=>{while(prox<ac.currentTime+.4){const c=ACORDES[(paso/6|0)%8],k=paso%6;
- if(!k)nota(c[0],prox,.17,3.6);nota(c[[1,2,3,2,3,2][k]],prox,.055,1.9);const m=MELO[paso%48];if(m&&(paso/48|0)%3!==0)nota(m,prox,.12,2.8);
- paso++;prox+=.34}};
-const musica=()=>{if(suena)return;suena='mp3';$('musica').classList.add('on');pista.play().catch(()=>{suena='piano';piano()})};
-const piano=()=>{if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();sal=ac.createGain();sal.gain.value=.75;
- const lp=ac.createBiquadFilter();lp.frequency.value=2300;const e=ac.createDelay(1),fb=ac.createGain(),w=ac.createGain();e.delayTime.value=.37;fb.gain.value=.36;w.gain.value=.3;
- sal.connect(lp);lp.connect(ac.destination);lp.connect(e);e.connect(fb).connect(e);e.connect(w).connect(ac.destination);
- ac.resume();prox=ac.currentTime+.15;reloj=setInterval(tocar,120);if(mudo)ac.suspend()}catch(_){}};
-$('musica').onclick=()=>{mudo=!mudo;$('musica').classList.toggle('mudo',mudo);sonar(!mudo)};
-const sonar=si=>{if(suena==='mp3')si?pista.play().catch(()=>{}):pista.pause();else if(ac)si?ac.resume():ac.suspend()};
-/* El navegador solo deja sonar tras el primer toque: cualquier toque la inicia */
-for(const n of['pointerup','keydown'])document.addEventListener(n,e=>{if(!e.target.closest?.('#musica'))musica()},{once:true});
-document.addEventListener('visibilitychange',()=>{if(suena&&!mudo)sonar(!document.hidden)});
-
-/* Pétalos y fuegos artificiales */
-const cv=$('fx'),cx=cv.getContext('2d');let W,H,P=[],F=[],ult=0,sigue=0;
-const medir=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};medir();addEventListener('resize',medir);
-const az=(a,b)=>a+Math.random()*(b-a),COL=['#d9546c','#f3c9c6','#b52a45','#f0a3a6'];
-const petalo=(x,y,vx,vy)=>P.push({x,y,vx,vy,r:az(5,10),a:az(0,6),g:az(-1.5,1.5),c:COL[az(0,4)|0],f:az(0,6)});
-const lluvia=n=>{if(!quieto)for(let i=0;i<n;i++){const a=az(0,6.28),v=az(60,360);petalo(W/2,H*.55,Math.cos(a)*v,Math.sin(a)*v-160)}};
-const cohete=()=>{const x=az(W*.12,W*.88),y=az(H*.07,H*.5),c=['#ffd98f','#ff9fae','#fff1d6','#ff6f7f'][az(0,4)|0],n=64,v=az(90,190);for(let i=0;i<n;i++){const a=i/n*6.283,q=v*(i%2?1:.62);F.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,t:0,c})}};
-const cuadro=t=>{const d=Math.min((t-ult)/1000,.05);ult=t;cx.clearRect(0,0,W,H);
- if(actual!=='carta'&&actual!=='fin'&&P.length<12&&Math.random()<.03)petalo(az(0,W),-12,az(-12,12),az(28,52));
- P=P.filter(p=>p.y<H+30);for(const p of P){p.vx*=1-.8*d;p.vy+=(46-p.vy)*d;p.f+=d*1.6;p.a+=p.g*d;p.x+=(p.vx+Math.sin(p.f)*22)*d;p.y+=p.vy*d;
-  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(1,.45+.4*Math.abs(Math.sin(p.f)));cx.fillStyle=p.c;cx.beginPath();cx.moveTo(0,p.r);cx.bezierCurveTo(-p.r*1.4,0,-p.r*.6,-p.r*1.2,0,-p.r*.7);cx.bezierCurveTo(p.r*.6,-p.r*1.2,p.r*1.4,0,0,p.r);cx.fill();cx.restore()}
- if(actual==='fin'&&t>sigue){cohete();sigue=t+az(550,1300)}
- F=F.filter(f=>(f.t+=d)<1.9);cx.lineWidth=1.8;cx.lineCap='round';for(const f of F){f.vx*=1-1.3*d;f.vy=f.vy*(1-1.3*d)+34*d;f.x+=f.vx*d;f.y+=f.vy*d;cx.globalAlpha=1-f.t/1.9;cx.strokeStyle=f.c;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x-f.vx*.09,f.y-f.vy*.09);cx.stroke()}cx.globalAlpha=1;
- requestAnimationFrame(cuadro)};if(!quieto)requestAnimationFrame(cuadro);
-
-/* Regalo y sobre */
-$('abrir').onclick=async()=>{if($('regalo').classList.contains('suelta'))return;musica();$('regalo').classList.add('suelta');await espera(1450);ir('sobre')};
-$('sob').onclick=async()=>{if($('sob').classList.contains('roto'))return;$('sob').classList.add('roto');await espera(2100);ir('carta');await espera(700);escribir()};
-
-/* Carta que se escribe sola */
-$('pet').innerHTML=[0,72,144,216,288].map(a=>`<path transform="rotate(${a} 70 34)" d="M70 34C54 24 58 6 70 8S86 24 70 34"/>`).join('');
-const letras=[];
-CARTA.forEach((l,n)=>{const p=document.createElement('p');p.setAttribute('aria-label',l);if(!n||n===CARTA.length-1)p.className='n';
- l.split(' ').forEach((w,k)=>{if(k)p.append(' ');const b=document.createElement('b');b.setAttribute('aria-hidden','true');for(const c of w){const i=document.createElement('i');i.textContent=c;b.append(i);letras.push(i)}p.append(b)});$('texto').append(p)});
-let pausa=false,vuelta=0;
-const terminar=()=>{vuelta++;letras.forEach(i=>i.classList.add('s'));$('pluma').style.opacity=0;$('pausa').hidden=$('toda').hidden=true;$('mitad').classList.add('ver')};
-const escribir=async()=>{const yo=++vuelta;if(quieto)return terminar();const pl=$('pluma'),pa=$('papel');pl.style.opacity=1;let ant;
- for(const i of letras){while(pausa&&yo===vuelta)await espera(120);if(yo!==vuelta)return;
-  const x=i.offsetLeft+i.offsetWidth,y=i.offsetTop+i.offsetHeight*.74-72;pl.style.transform=`translate(${x}px,${y}px)`;
-  const par=i.closest('p');if(ant&&par!==ant)await espera(520);ant=par;i.classList.add('s');
-  const fondo=i.offsetTop+110-pa.clientHeight;if(fondo>pa.scrollTop+20)pa.scrollTo({top:fondo+pa.clientHeight*.3,behavior:'smooth'});
-  await espera(/[.,:]/.test(i.textContent)?250:46)}
- if(yo!==vuelta)return;await espera(500);if(yo!==vuelta)return;terminar();pa.scrollTo({top:pa.scrollHeight,behavior:'smooth'})};
-$('pausa').onclick=()=>{pausa=!pausa;$('pausa').textContent=pausa?'Seguir':'Pausar'};
-$('toda').onclick=()=>terminar();
-
-/* La otra mitad del corazón */
-const co=$('cora'),der=$('der'),L=der.getTotalLength(),pts=Array.from({length:41},(_,i)=>der.getPointAtLength(L*i/40)),hechos=new Set();let dib=false,tr=[],pre;
-const completo=()=>{if($('mitad').classList.contains('lleno'))return;$('mitad').classList.add('lleno');co.setAttribute('aria-label','Un corazón completo');$('pista').textContent='Ahora sí está completo';lluvia(70);$('aFotos').hidden=false};
-const punto=e=>{const m=co.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);const a=pre||q;
- for(let k=0;k<=8;k++){const x=a.x+(q.x-a.x)*k/8,y=a.y+(q.y-a.y)*k/8;pts.forEach((p,i)=>{if(Math.hypot(p.x-x,p.y-y)<20)hechos.add(i)})}
- pre=q;tr.push(q.x.toFixed(1)+','+q.y.toFixed(1));$('trazo').setAttribute('points',tr.join(' '));if(hechos.size>=36)completo()};
-co.addEventListener('pointerdown',e=>{dib=true;pre=null;tr=[];try{co.setPointerCapture(e.pointerId)}catch(_){}punto(e)});
-co.addEventListener('pointermove',e=>{if(dib)punto(e)});
-for(const n of['pointerup','pointercancel'])co.addEventListener(n,()=>{dib=false;if(!$('mitad').classList.contains('lleno')&&hechos.size<36)$('pista').textContent='Vas bien, sigue los puntos hasta abajo'});
-$('ayuda').onclick=completo;$('aFotos').onclick=()=>{ir('fotos');centro()};
-
-/* Carrusel */
-const riel=$('riel'),GIR=[-3,2,-1.5,3,-2];
-FOTOS.forEach((f,n)=>{const g=document.createElement('figure'),m=document.createElement('div'),c=document.createElement('figcaption');g.style.setProperty('--r',GIR[n%5]+'deg');m.className='marco';c.textContent=f.texto||'';
- if(f.src)for(const k of['f','']){const i=new Image();i.src=f.src;i.className=k;i.alt=k?'':f.texto||'Foto '+(n+1);m.append(i)}
- else m.innerHTML=`<div><svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="1.600"><path d="M24 40C10 29 4 22 4 14 4 3 19 1 24 12 29 1 44 3 44 14c0 8-6 15-20 26Z"/></svg><span>Aquí va la foto ${n+1}</span></div>`;
- g.append(m,c);riel.append(g)});
-const figs=[...riel.children];let cual=0;
-const centro=()=>{const r=riel.getBoundingClientRect(),mid=r.left+r.width/2;let d=1e9;figs.forEach((g,i)=>{const b=g.getBoundingClientRect(),q=Math.abs(b.left+b.width/2-mid);if(q<d){d=q;cual=i}});figs.forEach((g,i)=>g.classList.toggle('c',i===cual));$('cuenta').textContent=`${cual+1} de ${figs.length}`;$('ant').style.opacity=cual?1:.3;$('sig').style.opacity=cual<figs.length-1?1:.3};
-const mover=n=>{const g=figs[Math.max(0,Math.min(figs.length-1,cual+n))];riel.scrollTo({left:g.offsetLeft+g.offsetWidth/2-riel.clientWidth/2-riel.offsetLeft,behavior:quieto?'auto':'smooth'})};
-riel.addEventListener('scroll',centro,{passive:true});$('ant').onclick=()=>mover(-1);$('sig').onclick=()=>mover(1);
-addEventListener('keydown',e=>{if(actual==='fotos'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();mover(e.key==='ArrowLeft'?-1:1)}});centro();
-$('aFin').onclick=()=>{P=[];ir('fin')};
-
-/* Volver a empezar */
-$('otra').onclick=()=>{vuelta++;pausa=false;$('pausa').textContent='Pausar';letras.forEach(i=>i.classList.remove('s'));$('regalo').classList.remove('suelta');$('sob').classList.remove('roto');$('mitad').className='';hechos.clear();tr=[];$('trazo').setAttribute('points','');$('pista').textContent='Esta mitad te toca a ti: dibújala con el dedo';$('pausa').hidden=$('toda').hidden=false;$('aFotos').hidden=true;$('papel').scrollTop=0;riel.scrollLeft=0;F=[];ir('regalo')};
-}
-</script>
+<!-- Visor de fotos -->
+<dialog id="visor" aria-label="Foto a pantalla completa"><div id="rollo" tabindex="0"></div>
+ <button id="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+ <button id="vAnt" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 4-8 8 8 8"/></svg></button>
+ <button id="vSig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 4 8 8-8 8"/></svg></button></dialog>
+<script src="app.js"></script>
 </body>
 </html>

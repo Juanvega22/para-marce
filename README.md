@@ -1,7 +1,9 @@
-# Tarjeta de fin de año
+# Carta de fin de año
 
-Página de una sola pieza (`index.html`), pensada para celular.
+Sitio estático para celular: `index.html`, `estilos.css` y `app.js`.
 
-- **Canción:** sube el archivo con el nombre exacto `cancion.mp3` junto a `index.html`. Si no está, suena un piano.
-- **Fotos:** súbelas a la carpeta `fotos/` y agrégalas en la lista `FOTOS` de `index.html`: `{src:'fotos/1.jpg', texto:'...'}`.
-- **Carta:** el texto está en la lista `CARTA` de `index.html`.
+- **Ver todo antes de la hora:** agrega `?preview=1` al enlace.
+- **Hora de apertura:** constante `APERTURA` al inicio de `app.js` (horario de Bogotá).
+- **Carta, fotos y planes:** listas `CARTA`, `FOTOS` y `PLANES` al inicio de `app.js`.
+- **Fotos:** súbelas a `fotos/` en WebP de menos de 300 KB y escribe su ruta en `src`. Las que no tengan `src` solo se ven en la vista previa.
+- **Canción:** sube el archivo con el nombre exacto `cancion.mp3`. Si no está, suena un piano.
