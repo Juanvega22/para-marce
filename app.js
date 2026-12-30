@@ -145,7 +145,7 @@ const mota = (x, y, vx, vy, vida, r) => motas.push({ x, y, vx, vy, vida, t: 0, r
 const destello = (x, y, n) => { if (!quieto) for (let i = 0; i < n; i++) { const a = azar(0, 6.28), v = azar(20, 170); mota(x, y, Math.cos(a) * v, Math.sin(a) * v, azar(1, 2.6), azar(5, 13)); } };
 const fugaz = grande => { const v = grande ? 330 : azar(420, 640), a = azar(2.55, 2.8); fugaces.push({ x: azar(W * .7, W * 1.15), y: azar(-H * .04, H * .2), vx: Math.cos(a) * v, vy: Math.sin(a) * v, cola: grande ? 300 : azar(110, 190), g: grande ? 3 : 1.6, t: 0, vida: grande ? 2.4 : 1.2 }); };
 /* Pirotecnia: sube un cohete, estalla y suena bajito, siempre por debajo de la canción */
-let subidas = [], ultimoTrueno = 0;
+let inicioFin = 0, subidas = [], ultimoTrueno = 0;
 const TRUENO = .05, CHISPORROTEO = .011;   // volumen de los efectos (la canción va a 1)
 const soplo = (t, dur, tipo, hz, vol, ataque) => {
   const n = ac.sampleRate * dur | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
@@ -180,7 +180,7 @@ const cuadro = t => {
     cielo(t);
     for (const b of bokeh) { b.y -= b.v * d; if (b.y < -.08) { b.y = 1.08; b.x = Math.random(); } }
     if (t > proxFugaz) { fugaz(); proxFugaz = t + azar(1900, 4600); }
-    if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + azar(900, 2100); }
+    if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
   } else if (actual === 'carta' || actual === 'espera' || actual === 'arbol') {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
@@ -214,11 +214,11 @@ const cuadro = t => {
     cx.globalAlpha = .8; cx.strokeStyle = '#ffd98f'; cx.lineWidth = 1.8; cx.beginPath(); cx.moveTo(u.x, u.y); cx.lineTo(u.x - u.d * .05, u.y + 26); cx.stroke();
     if (u.y <= u.meta) { estallar(u.x, u.y); return false; } return true;
   });
-  cx.lineWidth = 1.7;
-  chispas = chispas.filter(f => (f.t += d) < 1.9);
+  cx.lineWidth = 2.2;
+  chispas = chispas.filter(f => (f.t += d) < 2.4);
   for (const f of chispas) {
     f.vx *= 1 - 1.3 * d; f.vy = f.vy * (1 - 1.3 * d) + 26 * d; f.x += f.vx * d; f.y += f.vy * d;
-    cx.globalAlpha = (1 - f.t / 1.9) * .85; cx.strokeStyle = f.c; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * .08, f.y - f.vy * .08); cx.stroke();
+    cx.globalAlpha = Math.min(1, (1 - f.t / 2.4) * 1.5); cx.strokeStyle = f.c; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * .15, f.y - f.vy * .15); cx.stroke();
   }
   cx.globalAlpha = 1;
   requestAnimationFrame(cuadro);
@@ -227,7 +227,7 @@ const limpiarLienzo = () => { petalos = []; motas = []; chispas = []; fugaces = 
 const entrarAlCierre = () => {
   limpiarLienzo(); $('fin').scrollTop = 0;
   if (quieto) return cielo(0);
-  const t = performance.now(); proxFugaz = t + 3600; proxChispa = t + 1100; fugaz(true);
+  const t = performance.now(); proxFugaz = t + 3600; inicioFin = t; proxChispa = t + 250; fugaz(true);
 };
 medir();
 addEventListener('resize', () => { medir(); if (quieto && actual === 'fin') cielo(0); });
@@ -280,8 +280,8 @@ const escribir = async () => {
     while (detenida && yo === turno) await pausaDe(120);
     if (yo !== turno) return;
     const parrafo = i.closest('p');
-i.after(punta);   // la pluma va dentro del texto, pegada a la letra: no se puede quedar atrás
     if (previo && parrafo !== previo) { await pausaDe(520); if (yo !== turno) return; }
+    i.after(punta);   // la pluma va dentro del texto, pegada a la letra: no se puede quedar atrás
     previo = parrafo; i.classList.add('s'); avance(n / letras.length);
     const abajo = i.offsetTop + 110 - papel.clientHeight;
     if (abajo > papel.scrollTop + 20) papel.scrollTo({ top: abajo + papel.clientHeight * .3, behavior: 'smooth' });
@@ -385,7 +385,7 @@ $('aFin').onclick = () => ir('fin');
 const abierto = $('abierto'), LEE = $('lee').textContent;
 LIBROS.forEach((l, n) => {
   const b = document.createElement('button'), t = document.createElement('span');
-  b.style.cssText = `--c:${l.color};--t:${/a3182f|7c8a5c/.test(l.color) && n === 0 ? '#fffaf0' : '#2b0612'};--h:${[118, 130, 108, 124][n % 4]}px`;
+  b.style.cssText = `--c:${l.color};--t:${/a3182f|7c8a5c/.test(l.color) && n === 0 ? '#fffaf0' : '#2b0612'};--h:${[122, 142, 112, 128][n % 4]}px`;
   b.setAttribute('aria-label', 'Abrir el libro ' + l.titulo); t.textContent = l.titulo; b.append(t);
   b.onclick = async () => {
     const c = ciclo; b.classList.add('sale'); const r = b.getBoundingClientRect(); destello(r.left + r.width / 2, r.top, 16);
