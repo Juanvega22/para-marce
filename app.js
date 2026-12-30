@@ -28,6 +28,16 @@ const LIBROS = [
   { titulo: 'Lo que sigue', color: '#7c8a5c', texto: 'Que el 2027 sea de esas historias que uno no quiere soltar.' }
 ];
 
+/* La nota final, con los mariachis. La última línea va con la letra de la firma */
+const NOTA_TITULO = '¿Por qué esta canción?';
+const NOTA = [
+  'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal.',
+  'Quiero que sepas que nunca te voy a dejar sola, y que voy a ser un buen hombre para ti.',
+  'Te voy a querer hasta donde no te lo imaginas, y hasta donde menos te lo esperas.',
+  'Por eso, «Hasta dónde te quiero».',
+  'Jesús'
+];
+
 /* No cambies los id: con ellos se guarda lo que ella marque */
 const PLANES = [
   { id: 'cafe', texto: 'Una tarde de café y libros' },
@@ -46,10 +56,11 @@ const pausaDe = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
 const ir = id => {
   actual = id;
   for (const s of document.querySelectorAll('.escena')) s.classList.toggle('ver', s.id === id);
-  document.body.classList.toggle('final', id === 'fin');
+  document.body.classList.toggle('final', id === 'fin' || id === 'motivo');
   document.body.classList.toggle('galeria', id === 'ella' || id === 'juntos');
   if (galerias[id]) galerias[id].entrar();
   if (id === 'fin') entrarAlCierre();
+  if (id === 'motivo') { leerNota(); if (quieto) cielo(0); }
 };
 
 /* ---------- Música ----------
@@ -156,6 +167,7 @@ const soplo = (t, dur, tipo, hz, vol, ataque) => {
 };
 const trueno = () => {
   const t = performance.now();
+  if (actual === 'motivo') return;   // durante la nota solo suena la canción
   if (!ac || ac.state !== 'running' || mudo || !suena || document.hidden || t - ultimoTrueno < 700) return;
   ultimoTrueno = t; soplo(ac.currentTime + .12, 1.1, 'lowpass', 150, TRUENO * 2.4, .02); soplo(ac.currentTime + .3, 1.3, 'bandpass', 3200, CHISPORROTEO, .2);
 };
@@ -175,7 +187,7 @@ const cielo = t => {
 const cuadro = t => {
   const d = Math.min((t - ultimo) / 1000, .05); ultimo = t;
   cx.clearRect(0, 0, W, H);
-  const fin = actual === 'fin';
+  const fin = actual === 'fin' || actual === 'motivo';
   if (fin) {
     cielo(t);
     for (const b of bokeh) { b.y -= b.v * d; if (b.y < -.08) { b.y = 1.08; b.x = Math.random(); } }
@@ -230,7 +242,7 @@ const entrarAlCierre = () => {
   const t = performance.now(); proxFugaz = t + 3600; inicioFin = t; proxChispa = t + 250; fugaz(true);
 };
 medir();
-addEventListener('resize', () => { medir(); if (quieto && actual === 'fin') cielo(0); });
+addEventListener('resize', () => { medir(); if (quieto && (actual === 'fin' || actual === 'motivo')) cielo(0); });
 if (!quieto) requestAnimationFrame(cuadro);
 
 /* ---------- Portada y sobre ---------- */
@@ -419,6 +431,24 @@ PLANES.forEach(p => {
   $('planes').append(b);
 });
 anotar();
+
+/* ---------- La nota final ---------- */
+$('tNota').textContent = NOTA_TITULO;
+NOTA.forEach((t, n) => { const p = document.createElement('p'); p.textContent = t; if (n === NOTA.length - 1) p.className = 'f'; $('razon').append(p); });
+/* Cada párrafo aparece a ritmo de lectura y la hoja baja sola, salvo que ella la mueva */
+let aMano = false;
+for (const n of ['pointerdown', 'wheel', 'keydown']) $('hojita').addEventListener(n, () => { aMano = true; }, { passive: true });
+const leerNota = async () => {
+  const c = ciclo, hoja = $('hojita'), ps = [...$('razon').children];
+  aMano = false; hoja.scrollTop = 0; ps.forEach(p => p.classList.remove('s')); await pausaDe(1100);
+  for (const p of ps) {
+    if (c !== ciclo) return; p.classList.add('s');
+    const abajo = p.offsetTop + p.offsetHeight + 34 - hoja.clientHeight;
+    if (!aMano && abajo > hoja.scrollTop) hoja.scrollTo({ top: abajo, behavior: suave() });
+    await pausaDe(900 + p.textContent.length * 38);
+  }
+};
+$('aNota').onclick = () => ir('motivo');
 
 /* ---------- Volver a abrirla ---------- */
 $('otra').onclick = e => {
