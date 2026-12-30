@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -123,6 +123,13 @@
 <!-- Libro abierto -->
 <dialog id="abierto" aria-labelledby="lTit"><div class="tomo"><div class="izq"><p id="lTit"></p><svg viewBox="0 0 150 20" aria-hidden="true"><path d="M0 10h58M92 10h58" stroke="currentColor"/><path d="M75 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="currentColor"/></svg></div><div class="der"><p id="lTex"></p></div></div>
  <button class="boton" id="guardar">Guardar el libro</button></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
+<script>
+/* Si el celular mezcló archivos viejos y nuevos y no apareció ninguna escena, vuelve a cargar una sola vez */
+if (!document.querySelector('.escena.ver')) {
+  const u = new URL(location.href);
+  if (!u.searchParams.has('r')) { u.searchParams.set('r', Date.now()); location.replace(u); }
+}
+</script>
 </body>
 </html>
