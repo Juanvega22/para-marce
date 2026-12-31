@@ -5,16 +5,17 @@ const APERTURA = '2026-12-31T23:59:00-05:00';
 
 const CARTA = [
   'Marce,',
-  'Antes de que se acabe el año quería escribirte con calma y decirte la verdad.',
-  'Primero, gracias. Por tu compañía, por tu risa, por escucharme y por quedarte cuando no te lo puse fácil.',
-  'Eres lo más bonito que me ha pasado. Mereces que te cuiden, que te escuchen y que te escojan de primera, siempre.',
-  'Pero también te hice daño, y no lo voy a disfrazar.',
-  'Te dije mentiras. Muchas veces preferí la calle, o a otras personas, y no te elegí a ti. Te dejé por fuera. No te di el valor que te mereces ni te demostré el amor que te tenía. Y por mi culpa hubo noches en que no dormiste.',
-  'Tú me perdonabas y yo la volvía a embarrar. Hasta en este diciembre. Muchas veces te dije que iba a cambiar y no cambié, así que entiendo si hoy te cuesta creerme.',
+  'Antes de que se acabe el año quiero escribirte con calma y sin esconderme.',
+  'Primero, gracias. Por tu compañía, por tu risa, por escucharme y por quedarte cuando no te lo puse fácil. Eres lo más bonito que me ha pasado.',
+  'Y aun así, no supe cuidarte.',
+  'Te dije mentiras. Preferí la calle, y a otras personas, cuando lo mejor que tenía estaba a mi lado, esperándome. Te dejé por fuera. Me callé el amor que debí demostrarte, y por mi culpa hubo noches en que no dormiste.',
+  'Tú me perdonabas y yo la volvía a embarrar. Hasta en este diciembre.',
+  'Llevo años diciéndote que voy a cambiar, y siempre me quedé en palabras. Te daba un contentillo, un cariño a medias, y creía que con eso bastaba. Por eso entiendo si hoy te cuesta creerme.',
   'Perdóname. No te lo escribo para que me respondas ya, ni para que se te olvide todo de una vez.',
-  'Te lo escribo para decirte lo que voy a hacer, empezando por lo mínimo: decirte la verdad, no ocultarte nada, contarte las cosas y elegirte a ti.',
-  'Y después, mucho más que lo mínimo, porque tú no mereces lo mínimo: cariño, tiempo, detalles, muchos besos y muchos abrazos. Que lo nuestro no sea la monotonía de siempre.',
-  'Yo sé que puede ser tarde. Pero esta vez sí es en serio, y no quiero que me creas por una carta. Quiero que lo veas todos los días.',
+  'Te lo escribo porque no quiero volver a darte nada a medias. Quiero decirte la verdad, también cuando me cueste. No ocultarte nada. Escogerte a ti de primera, todos los días.',
+  'Quiero darte paz. Que duermas tranquila. Que no tengas que adivinar, ni preguntar dos veces, ni quedarte esperándome. Que conmigo te sientas en calma, como cuando uno por fin llega a su casa.',
+  'Y sobre esa calma, todo lo demás: besos, abrazos, detalles y risas. Mucho más que lo mínimo, porque tú nunca mereciste lo mínimo.',
+  'Yo sé que puede ser tarde, pero esta vez sí es en serio. No me creas por esta carta. Mira los días que vienen, y que ellos hablen por mí.',
   'Feliz año, Marce. Te amo.',
   'Jesús'
 ];
@@ -52,10 +53,22 @@ const TITULO_ELLA = 'Así te veo yo', TITULO_JUNTOS = 'Momentos que me gusta gua
 
 /* Los libros del árbol: lomo, color y lo que dice al abrirlo */
 const LIBROS = [
-  { titulo: 'Sobre ti', color: '#a3182f', texto: 'Eres maravillosa e importante, incluso los días en que se te olvida.' },
-  { titulo: 'Para días grises', color: '#e2bd7c', texto: 'Nunca vas a estar sola en este mundo.' },
-  { titulo: 'Sin afán', color: '#f3c9c6', texto: 'Ojalá te sobren tardes para leer, y un buen café al lado.' },
-  { titulo: 'Lo que sigue', color: '#7c8a5c', texto: 'Que el 2027 sea de esas historias que uno no quiere soltar.' }
+  { titulo: 'Sobre ti', color: '#a3182f', texto: [
+    'Eres un gran ser humano. Una mujer hermosa e inteligente, con unos valores tan grandes que hacen mejor a quien te tiene cerca.',
+    'A veces creo que no te alcanzas a dar cuenta de todo lo que eres. Yo sí, aunque me demoré en demostrártelo.',
+    'Por eso quiero que lo sientas todos los días, hasta que no te quede ni una duda de lo que significas para mí.' ] },
+  { titulo: 'Para días grises', color: '#e2bd7c', texto: [
+    'Hay días en que todo se nubla y uno piensa que no puede. Pero ninguna nube se queda para siempre: al final hay una luz.',
+    'No quiero que te sientas sola, y no lo vas a estar. Yo sé lo que se siente, y sé que algunos de tus días grises los causé yo. No quiero volver a ser tu nube.',
+    'Para esos días voy a estar aquí, con un buen libro, una gaseosa cero bien fría y una canción para ti.' ] },
+  { titulo: 'Sin afán', color: '#f3c9c6', texto: [
+    'El tiempo corre. De un momento a otro uno mira atrás, ya pasaron los años, y a veces cree que no ha hecho nada.',
+    'Pero mira bien todo lo que has construido, también en los días en que más te costó.',
+    'Yo sí lo veo, y me siento muy orgulloso de ti. Ve a tu ritmo, sin afán. Vas muy bien.' ] },
+  { titulo: 'Lo que sigue', color: '#7c8a5c', texto: [
+    'Dicen que el mañana es incierto, y es verdad. Pero yo voy a empezar a construir, con mis manos, todo para que estemos juntos.',
+    'Van a venir días grises, y juntos los vamos a superar. Y van a ser muchos más los de felicidad, paz y calma.',
+    'Eso es lo que te quiero dar este año: un lugar tranquilo para ti, y un futuro para los dos.' ] }
 ];
 
 /* La radio: cada canción es una emisora. link: el de YouTube. Sin canciones, Marce no ve la radio. */
@@ -65,7 +78,7 @@ const CANCIONES = [
 
 /* Vales que ella puede cobrar por WhatsApp */
 const VALES = [
-  { vale: 'Un café y un libro', detalle: 'El libro lo escoges tú' },
+  { vale: 'Una gaseosa cero y un libro', detalle: 'Bien fría, y el libro lo escoges tú' },
   { vale: 'Un abrazo cuando estés brava', detalle: 'Y primero te escucho' },
   { vale: 'Una noche de anime', detalle: 'La que tú quieras, completa' }
 ];
@@ -96,7 +109,7 @@ const NOTA = [
 
 /* No cambies los id: con ellos se guarda lo que ella marque */
 const PLANES = [
-  { id: 'cafe', texto: 'Una tarde de café y libros' },
+  { id: 'cafe', texto: 'Una tarde de gaseosa cero y libros' },
   { id: 'viaje', texto: 'Un viaje nuevo' },
   { id: 'caminata', texto: 'Una caminata sin afán' }
 ];
@@ -392,7 +405,7 @@ const escribir = async () => {
     previo = parrafo; i.classList.add('s'); avance(n / letras.length);
     const abajo = i.offsetTop + 110 - papel.clientHeight;
     if (abajo > papel.scrollTop + 20) papel.scrollTo({ top: abajo + papel.clientHeight * .3, behavior: 'smooth' });
-    await pausaDe(/[.:]/.test(i.textContent) ? 260 : i.textContent === ',' ? 150 : 34);
+    await pausaDe(/[.:]/.test(i.textContent) ? 260 : i.textContent === ',' ? 140 : 30);
   }
   if (yo !== turno) return; await pausaDe(500); if (yo !== turno) return;
   terminar(); papel.scrollTo({ top: papel.scrollHeight, behavior: 'smooth' });
@@ -537,7 +550,7 @@ LIBROS.forEach((l, n) => {
   b.onclick = async () => {
     const c = ciclo; b.classList.add('sale'); const r = b.getBoundingClientRect(); destello(r.left + r.width / 2, r.top, 16);
     await pausaDe(480); if (c !== ciclo || actual !== 'arbol' || abierto.open) return;
-    $('lTit').textContent = l.titulo; $('lTex').textContent = l.texto; abierto.style.setProperty('--c', l.color); abierto.showModal();
+    $('lTit').textContent = l.titulo; $('lTex').replaceChildren(...l.texto.map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); abierto.style.setProperty('--c', l.color); abierto.showModal(); abierto.querySelector('.hojas').scrollTop = 0;
   };
   $('libros').append(b);
 });

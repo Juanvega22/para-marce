@@ -180,13 +180,15 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 #libros span{writing-mode:vertical-rl;rotate:180deg;font:500 italic 18px/1 var(--letra);white-space:nowrap}
 #abierto{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:#2b0612c9;color:var(--tinta)}
 #abierto[open]{display:grid;place-content:center;justify-items:center;gap:26px}
-.tomo{display:grid;grid-template-columns:1fr 1fr;width:min(100vw - 32px,440px);aspect-ratio:1.24;perspective:1200px;padding:9px;background:var(--c);border-radius:8px;box-shadow:0 0 70px #ffd98f55,0 26px 50px #000a;text-align:center}
-.tomo div{display:grid;place-content:center;gap:12px;padding:14px;background:linear-gradient(90deg,#fffaf0,#f3e4ca)}
-.tomo .izq{background:linear-gradient(90deg,#fffaf0 60%,#d9b9a0);transform-origin:right;animation:hojear .9s cubic-bezier(.3,.7,.3,1) both}
-.tomo .der{background:linear-gradient(90deg,#d9b9a0,#fffaf0 30%)}
-@keyframes hojear{from{transform:rotateY(150deg)}}
-#lTit{font-size:30px;line-height:1.05;font-style:italic}.tomo svg{width:90px;margin:auto;color:#a67863}
-#lTex{font-size:21px;line-height:1.28}
+.tomo{position:relative;width:min(100vw - 32px,420px);perspective:1600px;padding:9px 9px 9px 16px;background:linear-gradient(90deg,#0005,transparent 16px),var(--c);border-radius:5px 10px 10px 5px;box-shadow:0 0 70px #ffd98f55,0 26px 50px #000a}
+.hojas{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow-y:auto;scrollbar-width:none;padding:24px 22px 18px 26px;border-radius:2px 6px 6px 2px;background:linear-gradient(90deg,#8a5a3a47,#8a5a3a14 12px,transparent 32px),linear-gradient(170deg,#fffaf0,#f3e4ca)}
+.hojas::-webkit-scrollbar{display:none}
+/* la pasta se abre hacia la izquierda */
+.pasta{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0005,transparent 16px 24px,#fff3 40%,transparent 70%),var(--c);transform-origin:left;transform:rotateY(-115deg);opacity:0;pointer-events:none;animation:abrirPasta 1s cubic-bezier(.4,0,.3,1)}
+@keyframes abrirPasta{from{transform:none;opacity:1}85%{opacity:1}to{transform:rotateY(-115deg);opacity:0}}
+#lTit{font-size:35px;line-height:1.05;font-style:italic;text-align:center}.tomo svg{display:block;width:110px;margin:10px auto 14px;color:#a67863}
+#lTex p{font-size:21px;line-height:1.36;margin-bottom:.65em;text-wrap:pretty}
+.hojas .firma{font:600 32px/1 var(--firma);color:var(--lacre);text-align:right}
 
 /* 5b. Radio: pared rosada con luz de ventana, para que no se parezca a las demás pantallas */
 #rocola{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:54px 16px 0;color:var(--tinta);background:
