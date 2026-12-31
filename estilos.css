@@ -216,7 +216,7 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 #parlante em{padding:3px 13px 5px;border-radius:4px;background:linear-gradient(#fff1d6,var(--oro));box-shadow:0 2px 4px #4a122266;color:var(--tinta);font:600 23px/1 var(--firma)}
 .viva #parlante{animation:retumba .55s ease-in-out infinite}
 @keyframes retumba{50%{background-size:9.300px 9.300px,auto}}
-.mandos{display:flex;align-items:center;justify-content:space-between;padding:11px 8px 5px}
+.mandos{display:flex;align-items:center;justify-content:space-between;padding:11px 8px 5px;min-height:87px}
 .mandos>button{width:58px;height:58px;padding:7px;border-radius:50%;background:linear-gradient(#fff1d6,#b98a5a);box-shadow:0 4px 7px #2b061299}
 .mandos>button i{display:block;height:100%;border-radius:50%;background:linear-gradient(var(--tinta),var(--tinta)) 50% 4px/4px 13px no-repeat,conic-gradient(#f6ead6,#cdb591,#f6ead6,#cdb591,#f6ead6);transition:transform .45s}
 #perillaA:active i{transform:rotate(-70deg)}#perillaB:active i{transform:rotate(70deg)}
@@ -225,6 +225,7 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 .viva #encender{background:radial-gradient(circle,#ffd98f 6px,#2b0612 7px 11px,#ffd98f66 12px,transparent 20px)}
 #enYoutube{color:#fffaf0;font:400 14px var(--control);text-underline-offset:3px;padding:2px 8px}
 .repisa{flex:none;width:calc(100% + 32px);height:14px;margin-top:-3px;background:linear-gradient(#94682f,#6b3a2a);box-shadow:0 12px 18px #4a122255}
+@media(max-height:700px){#rocola{padding-top:14px}#rocola h2{font-size:24px;padding:0 50px}#radio{padding-top:26px}.asa{top:4px}#rocola #aVales{margin:14px 0 16px!important}}
 #rocola #aVales{flex:none;margin:20px 0 22px;background:var(--vino);color:var(--papel)}
 
 /* 5c. Vales */
