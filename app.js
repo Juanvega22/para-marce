@@ -43,7 +43,7 @@ const NOTA = [
   'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal.',
   'Quiero que sepas que nunca te voy a dejar sola, y que voy a ser un buen hombre para ti.',
   'Te voy a querer hasta donde no te lo imaginas, y hasta donde menos te lo esperas.',
-  'Por eso «Hasta dónde te quiero». Porque si me lo preguntas, te quiero más allá de donde se acaba el mapa.',
+  'Por eso «¿Hasta dónde te quiero?». Porque si me lo preguntas, te quiero más allá de donde se acaba el mapa.',
   'Jesús'
 ];
 
@@ -76,7 +76,7 @@ const ir = id => {
 /* ---------- Música ----------
    Si existe cancion.mp3 junto a esta página, suena esa. Si no, un piano original. */
 const pista = new Audio();
-pista.loop = true; pista.preload = 'auto'; pista.src = 'cancion.mp3';
+pista.loop = true; pista.preload = 'auto'; pista.src = 'cancion.mp3?v=1';
 let disco = false;   // true mientras suena algo en la rocola
 let ac, salida, reloj, mudo = false, suena = '', paso = 0, proxima = 0;
 const ACORDES = [[38,57,62,66],[35,54,59,62],[43,59,62,67],[45,57,61,64],[38,57,62,66],[42,57,61,66],[43,59,62,66],[45,59,62,64]];
@@ -169,7 +169,7 @@ const destello = (x, y, n) => { if (!quieto) for (let i = 0; i < n; i++) { const
 const fugaz = grande => { const v = grande ? 330 : azar(420, 640), a = azar(2.55, 2.8); fugaces.push({ x: azar(W * .7, W * 1.15), y: azar(-H * .04, H * .2), vx: Math.cos(a) * v, vy: Math.sin(a) * v, cola: grande ? 300 : azar(110, 190), g: grande ? 3 : 1.6, t: 0, vida: grande ? 2.4 : 1.2 }); };
 /* Pirotecnia: sube un cohete, estalla y suena bajito, siempre por debajo de la canción */
 let inicioFin = 0, subidas = [], ultimoTrueno = 0;
-const TRUENO = .05, CHISPORROTEO = .011;   // volumen de los efectos (la canción va a 1)
+const TRUENO = .2, CHISPORROTEO = .05;   // volumen de los efectos, muy por debajo de la canción
 const soplo = (t, dur, tipo, hz, vol, ataque) => {
   const n = ac.sampleRate * dur | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (tipo === 'bandpass' ? (Math.random() < .02 ? 6 : .1) : 1);
@@ -181,7 +181,7 @@ const trueno = () => {
   const t = performance.now();
   if (actual === 'motivo') return;   // durante la nota solo suena la canción
   if (!ac || ac.state !== 'running' || mudo || !suena || document.hidden || t - ultimoTrueno < 700) return;
-  ultimoTrueno = t; soplo(ac.currentTime + .12, 1.1, 'lowpass', 150, TRUENO * 2.4, .02); soplo(ac.currentTime + .3, 1.3, 'bandpass', 3200, CHISPORROTEO, .2);
+  ultimoTrueno = t; soplo(ac.currentTime + .12, 1.1, 'lowpass', 320, TRUENO * 2.4, .02); soplo(ac.currentTime + .3, 1.3, 'bandpass', 3200, CHISPORROTEO, .2);
 };
 const estallar = (x, y) => {
   const c = ['#ffd98f', '#ff9fae', '#fff1d6', '#ff6f7f'][azar(0, 4) | 0], c2 = ['#fff1d6', '#e2bd7c'][azar(0, 2) | 0], v = azar(90, 170), n = 60;
