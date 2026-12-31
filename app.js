@@ -5,11 +5,16 @@ const APERTURA = '2026-12-31T23:59:00-05:00';
 
 const CARTA = [
   'Marce,',
-  'Antes de que se acabe el año quería escribirte esto con calma.',
-  'Gracias. Por tu compañía, por escucharme, por tu risa y por estar. Cuando pienso en lo mejor que me dejó este año, sales tú.',
-  'Para el 2027 te deseo salud, tranquilidad y muchos motivos para reírte. Que se te cumpla eso que pides en silencio.',
-  'Y si puedo pedir algo yo, pido seguir teniéndote cerca.',
-  'Feliz año, Marce.',
+  'Antes de que se acabe el año quería escribirte con calma y decirte la verdad.',
+  'Primero, gracias. Por los viajes, por tu risa, por escucharme y por estar. Cuando pienso en lo mejor que me dejó este año, sales tú.',
+  'Pero también te hice daño, y no lo voy a disfrazar.',
+  'Te dije mentiras. Muchas veces preferí la calle, o a otras personas, y no te elegí a ti. Te dejé por fuera. No te di el valor que te mereces ni te demostré el amor que te tenía. Y por mi culpa hubo noches en que no dormiste.',
+  'Tú me perdonabas y yo la volvía a embarrar. Hasta en este diciembre. Muchas veces te dije que iba a cambiar y no cambié, así que entiendo si hoy te cuesta creerme.',
+  'Perdóname. No te lo escribo para que me respondas ya, ni para que se te olvide todo de una vez.',
+  'Te lo escribo para decirte lo que voy a hacer, empezando por lo mínimo: decirte la verdad, no ocultarte nada, contarte las cosas y elegirte a ti.',
+  'Y después, mucho más que lo mínimo, porque tú no mereces lo mínimo: cariño, tiempo, detalles, muchos besos y muchos abrazos. Que lo nuestro no sea la monotonía de siempre.',
+  'Yo sé que puede ser tarde. Pero esta vez sí es en serio, y no quiero que me creas por una carta. Quiero que lo veas todos los días.',
+  'Feliz año, Marce. Te amo.',
   'Jesús'
 ];
 
@@ -60,7 +65,7 @@ const CANCIONES = [
 /* Vales que ella puede cobrar por WhatsApp */
 const VALES = [
   { vale: 'Un café y un libro', detalle: 'El libro lo escoges tú' },
-  { vale: 'Un abrazo cuando estés brava', detalle: 'Aunque la culpa sea mía' },
+  { vale: 'Un abrazo cuando estés brava', detalle: 'Y primero te escucho' },
   { vale: 'Una noche de anime', detalle: 'La que tú quieras, completa' }
 ];
 
@@ -81,10 +86,10 @@ const WHATSAPP = '';
 /* La nota final, con los mariachis. La última línea va con la letra de la firma */
 const NOTA_TITULO = '¿Por qué esta canción?';
 const NOTA = [
-  'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal. Perdóname.',
+  'Porque en todo este tiempo no te he demostrado cuánto te quiero ni cuánto te amo. Me he portado mal muchas veces y no te di el valor que te mereces. Perdóname.',
   'Quiero que sepas que nunca te voy a dejar sola, y que voy a ser un buen hombre para ti.',
   'Te voy a querer hasta donde no te lo imaginas, y hasta donde menos te lo esperas.',
-  'Por eso «¿Hasta dónde te quiero?». Porque si me lo preguntas, te quiero más allá de donde se acaba el mapa.',
+  'Por eso «¿Hasta dónde te quiero?». Porque te quiero más allá de donde se acaba el mapa, aunque hoy no lo veas.',
   'Jesús'
 ];
 
@@ -113,12 +118,13 @@ const ir = (id, atras = false) => {
   actual = id;
   document.body.classList.toggle('rapida', atras);
   for (const s of document.querySelectorAll('.escena')) s.classList.toggle('ver', s.id === id);
-  document.body.classList.toggle('final', id === 'fin' || id === 'motivo');
+  document.body.classList.toggle('final', id === 'fin' || id === 'motivo' || id === 'adios');
   document.body.classList.toggle('galeria', id === 'ella' || id === 'juntos');
   $('atras').classList.toggle('on', camino.length > 1 && id !== 'regalo' && id !== 'espera');
   if (galerias[id]) galerias[id].entrar();
   if (id === 'fin') entrarAlCierre();
   if (id === 'motivo') { leerNota(); if (quieto) cielo(0); }
+  if (id === 'adios') cerrarCarta();
 };
 /* Regresar: con el botón de arriba o con el gesto de atrás del celular */
 const camino = [];
@@ -268,12 +274,13 @@ const cielo = t => {
 const cuadro = t => {
   const d = Math.min((t - ultimo) / 1000, .05); ultimo = t;
   cx.clearRect(0, 0, W, H);
-  const fin = medianoche || actual === 'fin' || actual === 'motivo';
+  const fin = medianoche || actual === 'fin' || actual === 'motivo' || actual === 'adios';
   if (fin) {
     cielo(t);
     for (const b of bokeh) { b.y -= b.v * d; if (b.y < -.08) { b.y = 1.08; b.x = Math.random(); } }
     if (t > proxFugaz) { fugaz(); proxFugaz = t + azar(1900, 4600); }
-    if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
+    if (t > proxChispa && (medianoche || actual !== 'adios')) {   // el adiós es tranquilo: solo estrellas
+      cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
   } else if (actual === 'carta' || actual === 'espera' || ['arbol', 'rocola', 'mapa', 'vales'].includes(actual)) {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
@@ -379,7 +386,7 @@ const escribir = async () => {
     previo = parrafo; i.classList.add('s'); avance(n / letras.length);
     const abajo = i.offsetTop + 110 - papel.clientHeight;
     if (abajo > papel.scrollTop + 20) papel.scrollTo({ top: abajo + papel.clientHeight * .3, behavior: 'smooth' });
-    await pausaDe(/[.,:]/.test(i.textContent) ? 250 : 46);
+    await pausaDe(/[.:]/.test(i.textContent) ? 260 : i.textContent === ',' ? 150 : 34);
   }
   if (yo !== turno) return; await pausaDe(500); if (yo !== turno) return;
   terminar(); papel.scrollTo({ top: papel.scrollHeight, behavior: 'smooth' });
@@ -616,6 +623,16 @@ const leerNota = async () => {
 };
 $('aNota').onclick = () => ir('motivo');
 $('responder').onclick = () => escribirle('Cuéntame qué sentiste', 'Lo que te nazca', t => `Jesús, ya leí tu carta.\n\n${t}`);
+
+/* ---------- Se cierra la carta ---------- */
+$('aAdios').onclick = () => ir('adios');
+const cerrarCarta = async () => {
+  if (quieto) return cielo(0);
+  chispas = []; subidas = []; const c = ciclo; await pausaDe(3350);      // cuando cae el sello
+  if (c !== ciclo || actual !== 'adios') return;
+  const r = $('sobFin').getBoundingClientRect(); destello(r.left + r.width / 2, r.top + r.height * .57, 34); lluvia(26);
+  try { navigator.vibrate?.(25); } catch (_) {}
+};
 
 /* ---------- Regresar ---------- */
 $('atras').onclick = () => { try { if (history.state && history.state.id === actual) return history.back(); } catch (_) {} regresar(); };
