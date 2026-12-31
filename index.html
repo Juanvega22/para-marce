@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="estilos.css?v=20">
+<link rel="stylesheet" href="estilos.css?v=21">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -137,7 +137,23 @@
 <section class="escena" id="vales">
  <h2>Vales sin fecha de vencimiento</h2><p>Toca uno y me llega por WhatsApp</p>
  <div id="talonario"></div>
- <button class="boton" id="aFin">Una última cosa</button>
+ <button class="boton" id="aViaje">Te tengo una sorpresa</button>
+</section>
+
+<!-- 5d. El tiquete sorpresa: destino y fecha en VIAJE, en app.js -->
+<section class="escena" id="viaje">
+ <h2>Un tiquete para dos</h2><p id="vPista">Ráspalo con el dedo</p>
+ <div id="tiquete">
+  <div id="vBajo">
+   <img id="vFoto" alt="Marce y Jesús frente a la iglesia amarilla de Mompox">
+   <div id="vInfo"><small>Nos vamos para</small><h3 id="vDestino"></h3><p><b id="vFecha"></b><em id="vFaltan"></em></p>
+    <dl id="vDatos"></dl>
+    <button id="vOtro"><span>Y de ahí, a otro lugar</span><b>Escógelo tú</b></button>
+    <a class="boton" id="vSi" target="_blank" rel="noopener">Sí, vamos</a></div>
+  </div>
+  <canvas id="raspa" role="img" aria-label="Tiquete por raspar"></canvas>
+ </div>
+ <div id="vPie"><button id="vSolo">Descúbrelo por mí</button><button class="boton" id="aFin">Una última cosa</button></div>
 </section>
 
 <!-- 6. Cierre -->
@@ -207,7 +223,7 @@
 <!-- Libro abierto -->
 <dialog id="abierto" aria-labelledby="lTit"><div class="tomo"><div class="hojas" tabindex="0"><p id="lTit"></p><svg viewBox="0 0 150 20" aria-hidden="true"><path d="M0 10h58M92 10h58" stroke="currentColor"/><path d="M75 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="currentColor"/></svg><div id="lTex"></div><p class="firma">Jesús</p></div><i class="pasta"></i></div>
  <button class="boton" id="guardar">Guardar el libro</button></dialog>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script>
 /* Si el celular mezcló archivos viejos y nuevos y no apareció ninguna escena, vuelve a cargar una sola vez */
 if (!document.querySelector('.escena.ver')) {

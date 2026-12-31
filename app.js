@@ -92,6 +92,12 @@ const VALES = [
   { vale: 'Una noche de anime', detalle: 'La que tú quieras, completa' }
 ];
 
+/* El tiquete sorpresa: ella lo raspa y aparece el viaje */
+const VIAJE = {
+  destino: 'Mompox', fecha: 'Sábado 2 de enero', dia: '2027-01-02T00:00:00-05:00', foto: 'fotos/juntos-2.webp',
+  detalles: [['Pasajeros', 'Marce y Jesús'], ['Para llevar', 'Un libro y tu sonrisa'], ['Yo pongo', 'La gaseosa cero']]
+};
+
 /* Los buenos deseos. Salen a medianoche si tiene la carta abierta, y siempre en la notica del cierre */
 const DESEOS = [
   'Este año te fallé, y me arrepiento de verdad. Voy a ser mejor para ti, y no de palabra.',
@@ -305,7 +311,7 @@ const cuadro = t => {
     if (t > proxChispa && (medianoche || actual !== 'adios')) {   // el adiós es tranquilo: solo estrellas
       cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
-  } else if (actual === 'carta' || actual === 'espera' || ['arbol', 'rocola', 'mapa', 'vales'].includes(actual)) {
+  } else if (actual === 'carta' || actual === 'espera' || ['arbol', 'rocola', 'mapa', 'vales', 'viaje'].includes(actual)) {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
   } else if (petalos.length < 12 && Math.random() < .03) petalo(azar(0, W), -12, azar(-12, 12), azar(28, 52));
 
@@ -511,6 +517,7 @@ $('aFotos').onclick = () => ir(siguiente('carta'));
 $('aArbol').onclick = () => ir('arbol');
 $('aFin').onclick = () => ir('fin');
 $('aVales').onclick = () => ir('vales');
+$('aViaje').onclick = () => { ir('viaje'); prepararRaspa(); };
 
 /* ---------- Escribirle a Jesús ---------- */
 const whatsapp = t => `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(t);
@@ -549,6 +556,45 @@ VALES.forEach(v => {
   b.textContent = v.vale; d.textContent = v.detalle; c.textContent = 'Cobrar'; a.append(b, d, c); a.target = '_blank'; a.rel = 'noopener';
   a.href = whatsapp(`Jesús, quiero cobrar este vale: ${v.vale}`); $('talonario').append(a);
 });
+
+/* ---------- El tiquete sorpresa ---------- */
+const raspa = $('raspa'), rx = raspa.getContext('2d', { willReadFrequently: true });
+let raspando = false, previoR = null, revelado = false, pasadas = 0;
+$('vFoto').src = VIAJE.foto; $('vDestino').textContent = VIAJE.destino; $('vFecha').textContent = VIAJE.fecha;
+for (const [k, v] of VIAJE.detalles) { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; $('vDatos').append(a, b); }
+$('vSi').href = whatsapp(`Jesús, ¡sí! Nos vamos para ${VIAJE.destino} el ${VIAJE.fecha.toLowerCase()}`);
+$('vOtro').onclick = () => escribirle('¿Y después de Mompox?', 'El lugar que tú quieras', t => `Jesús, después de ${VIAJE.destino} quiero que vayamos a: ${t}`);
+const prepararRaspa = () => {
+  const n = Math.ceil((Date.parse(VIAJE.dia) - Date.now()) / 864e5);
+  $('vFaltan').textContent = n > 1 ? `Faltan ${n} días` : n === 1 ? 'Es mañana' : n === 0 ? 'Es hoy' : '';
+  if (revelado) return;
+  const w = raspa.clientWidth, h = raspa.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+  raspa.width = w * d; raspa.height = h * d; rx.setTransform(d, 0, 0, d, 0, 0); rx.globalCompositeOperation = 'source-over';
+  const g = rx.createLinearGradient(0, 0, w, h); [['0', '#e2bd7c'], ['.35', '#fff1d6'], ['.6', '#e2bd7c'], ['1', '#c99a55']].forEach(([p, c]) => g.addColorStop(+p, c));
+  rx.fillStyle = g; rx.fillRect(0, 0, w, h);
+  rx.fillStyle = '#a3182f2e'; rx.textAlign = 'center'; rx.textBaseline = 'middle'; rx.font = '22px serif';
+  for (let y = 22, f = 0; y < h + 20; y += 38, f++) for (let x = f % 2 ? 10 : 32; x < w + 20; x += 44) rx.fillText('♥\uFE0E', x, y);
+  rx.fillStyle = '#5a1027'; rx.font = "600 40px 'Caveat', cursive"; rx.fillText('Ráspame', w / 2, h / 2);
+  rx.globalCompositeOperation = 'destination-out'; rx.lineCap = rx.lineJoin = 'round'; rx.lineWidth = 46;
+};
+const revelar = () => {
+  if (revelado) return; revelado = true; raspando = false; $('viaje').classList.add('listo'); raspa.setAttribute('aria-hidden', 'true');
+  $('vPista').textContent = 'Nos vamos los dos'; $('vSolo').hidden = true; lluvia(50);
+  $('vBajo').inert = false; try { navigator.vibrate?.(25); } catch (_) {}
+};
+$('vBajo').inert = true;
+const raspar = e => {
+  const r = raspa.getBoundingClientRect(), p = { x: e.clientX - r.left, y: e.clientY - r.top }, a = previoR || p;
+  rx.beginPath(); rx.moveTo(a.x, a.y); rx.lineTo(p.x + .1, p.y); rx.stroke(); previoR = p;
+  if (++pasadas % 8) return;
+  const d = rx.getImageData(0, 0, raspa.width, raspa.height).data; let v = 0, t = 0;
+  for (let i = 3; i < d.length; i += 4 * 97) { t++; if (d[i] < 60) v++; }
+  if (v / t > .42) revelar();
+};
+raspa.addEventListener('pointerdown', e => { raspando = true; previoR = null; try { raspa.setPointerCapture(e.pointerId); } catch (_) {} raspar(e); });
+raspa.addEventListener('pointermove', e => { if (raspando && !revelado) raspar(e); });
+for (const n of ['pointerup', 'pointercancel']) raspa.addEventListener(n, () => { raspando = false; });
+$('vSolo').onclick = revelar;
 
 /* ---------- El árbol y los libros ---------- */
 const abierto = $('abierto'), LEE = $('lee').textContent;
