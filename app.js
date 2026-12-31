@@ -73,7 +73,16 @@ const LIBROS = [
 
 /* La radio: cada canción es una emisora. link: el de YouTube. Sin canciones, Marce no ve la radio. */
 const CANCIONES = [
-  // { titulo: 'Nombre', artista: 'Artista', link: 'https://www.youtube.com/watch?v=...' },
+  { titulo: 'Demons (en español)', artista: 'Imagine Dragons · versión de Aureal', link: 'https://www.youtube.com/watch?v=5fH1UnboLRY' },
+  { titulo: 'Medicine', artista: 'Daughter', link: 'https://www.youtube.com/watch?v=sf6mkYz4mx0' },
+  { titulo: 'Liability', artista: 'Lorde', link: 'https://www.youtube.com/watch?v=BtvJaNeELic' },
+  { titulo: 'Surrender', artista: 'Birdy', link: 'https://www.youtube.com/watch?v=bwNzGT-UX7c' },
+  { titulo: 'Waves', artista: 'Imagine Dragons', link: 'https://www.youtube.com/watch?v=anLxLPzgIG4' },
+  { titulo: 'Wait', artista: 'M83', link: 'https://www.youtube.com/watch?v=lAwYodrBr2Q' },
+  { titulo: 'Muñeca de trapo', artista: 'La Oreja de Van Gogh', link: 'https://www.youtube.com/watch?v=d3et8s2z9wg' },
+  { titulo: 'All I Want', artista: 'Kodaline', link: 'https://www.youtube.com/watch?v=mtf7hC17IBM' },
+  { titulo: 'Ride', artista: 'Twenty One Pilots', link: 'https://www.youtube.com/watch?v=Pw-0pbY9JeU' },
+  { titulo: 'Cornfield Chase', artista: 'Hans Zimmer · Interstellar', link: 'https://www.youtube.com/watch?v=JuSsvM8B4Jc' },
 ];
 
 /* Vales que ella puede cobrar por WhatsApp */
@@ -570,7 +579,7 @@ const lugar = n => temas.length < 2 ? 50 : 7 + 86 * n / (temas.length - 1);
 let emisora = -1;
 const mostrar = n => {
   const t = temas[n]; $('aguja').style.left = (t ? lugar(n) : 1.5) + '%';
-  $('titulo').textContent = t ? t.titulo : 'Radio apagada'; $('artista').textContent = t ? t.artista : 'Mueve el dial o gira una perilla';
+  $('titulo').textContent = t ? t.titulo : 'Radio apagada'; $('artista').textContent = t ? t.artista : `${temas.length} canciones: mueve el dial o gira una perilla`;
   dial.setAttribute('aria-valuetext', t ? `${t.titulo}, ${t.artista}` : 'Apagada');
 };
 const apagar = () => {
@@ -589,7 +598,8 @@ const sintonizar = n => {
   $('enYoutube').href = 'https://youtu.be/' + id; $('enYoutube').hidden = false;
 };
 dial.max = Math.max(0, temas.length - 1);
-$('numeros').innerHTML = temas.map((_, n) => `<span style="left:${lugar(n)}%">${Math.round(lugar(n) / 100 * 20 + 88)}</span>`).join('');
+const salto = temas.length < 7 ? 1 : (temas.length - 1) % 3 ? 2 : 3;   // con muchas canciones, menos números para que no se peguen
+$('numeros').innerHTML = temas.map((_, n) => n % salto ? '' : `<span style="left:${lugar(n)}%">${Math.round(lugar(n) / 100 * 20 + 88)}</span>`).join('');
 dial.addEventListener('input', () => mostrar(+dial.value));
 dial.addEventListener('change', () => sintonizar(+dial.value));
 dial.addEventListener('click', () => { if (emisora !== +dial.value) sintonizar(+dial.value); });
