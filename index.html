@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="estilos.css?v=10">
+<link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -99,14 +99,19 @@
  <button class="boton" id="aRocola">Una última cosa</button>
 </section>
 
-<!-- 5b. La rocola: las canciones están en CANCIONES, en app.js -->
+<!-- 5b. La radio: las canciones están en CANCIONES, en app.js -->
 <section class="escena" id="rocola">
- <h2>Pon la que quieras</h2>
- <div class="maquina"><div class="arco1"><div class="arco2">
-   <div id="pantalla"><svg id="vinilo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#1c0613"/><g fill="none" stroke="#5a1027"><circle cx="60" cy="60" r="51"/><circle cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="37"/><circle cx="60" cy="60" r="30"/></g><path d="M60 60 24 16A57 57 0 0 1 46 5ZM60 60l36 44a57 57 0 0 1-22 11Z" fill="#fff1d6" opacity=".13"/><circle cx="60" cy="60" r="21" fill="#a3182f"/><path d="M60 72c-7-5-11-9-11-13 0-6 8-7 11-2 3-5 11-4 11 2 0 4-4 8-11 13Z" fill="#f3c9c6"/><circle cx="60" cy="60" r="2" fill="#1c0613"/></svg></div>
-   <p id="suenaAhora" aria-live="polite">Escoge una canción</p>
-   <div id="temas" role="group" aria-label="Canciones"></div></div></div>
-  <div class="rejilla" aria-hidden="true"></div></div>
+ <h2>Sintoniza la que quieras</h2>
+ <div id="radio">
+  <i class="antena"></i><i class="asa"></i>
+  <div class="caja">
+   <div class="vidrio"><div class="rayas"></div><div id="numeros" aria-hidden="true"></div><i id="aguja"></i><input id="dial" type="range" min="0" step="1" value="0" aria-label="Sintonizar canción"></div>
+   <div class="visor" aria-live="polite"><b id="titulo"></b><span id="artista"></span></div>
+   <div id="pantalla"><div id="parlante"><em>Marce FM</em></div></div>
+   <div class="mandos"><button id="perillaA" aria-label="Canción anterior"><i></i></button><div><button id="encender" aria-label="Encender o apagar la radio"></button><a id="enYoutube" target="_blank" rel="noopener" hidden>Abrir en YouTube</a></div><button id="perillaB" aria-label="Canción siguiente"><i></i></button></div>
+  </div>
+ </div>
+ <div class="repisa"></div>
  <button class="boton" id="aFin">Una última cosa</button>
 </section>
 
@@ -158,7 +163,7 @@
 <!-- Libro abierto -->
 <dialog id="abierto" aria-labelledby="lTit"><div class="tomo"><div class="izq"><p id="lTit"></p><svg viewBox="0 0 150 20" aria-hidden="true"><path d="M0 10h58M92 10h58" stroke="currentColor"/><path d="M75 0q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="currentColor"/></svg></div><div class="der"><p id="lTex"></p></div></div>
  <button class="boton" id="guardar">Guardar el libro</button></dialog>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script>
 /* Si el celular mezcló archivos viejos y nuevos y no apareció ninguna escena, vuelve a cargar una sola vez */
 if (!document.querySelector('.escena.ver')) {

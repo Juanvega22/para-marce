@@ -21,15 +21,15 @@ const FOTOS_ELLA = [
   { src: 'fotos/ella-3.webp', caption: 'Esa sonrisa tuya', date: '', location: 'Medellín', objectPosition: '72% 74%', zoom: 1.2, alt: 'Marce de blanco con la ciudad y la montaña detrás' },
   { src: 'fotos/ella-4.webp', caption: 'Mirando siempre hacia arriba', date: '', location: 'Mompox', objectPosition: '47% 90%', zoom: 1, alt: 'Marce de espaldas mirando la torre de una iglesia' },
   { src: 'fotos/ella-5.webp', caption: 'Un día de sol y tú', date: '', location: 'Guatapé', objectPosition: '70% 66%', zoom: 1.3, alt: 'Marce con gorra y gafas frente al embalse' },
-  { src: 'fotos/ella-6.webp', caption: 'Una tarde de mar', date: '', location: 'Cartagena', objectPosition: '48% 60%', zoom: 1.15, alt: 'Marce en una lancha con la bahía detrás' },
+  { src: 'fotos/ella-8.webp', caption: 'Una tarde de mar', date: '', location: 'Coveñas', objectPosition: '50% 50%', zoom: 1, alt: 'Marce sonriendo con gafas y collares de playa' },
   { src: 'fotos/ella-7.webp', caption: 'La misma sonrisa de siempre', date: '', location: '', objectPosition: '50% 50%', zoom: 1, alt: 'Marce sonriendo junto a una foto suya de niña' }
 ];
 const FOTOS_JUNTOS = [
   { src: 'fotos/juntos-1.webp', caption: 'Contigo, siempre bonito', date: '', location: 'Guatapé', objectPosition: '46% 70%', zoom: 1.5, alt: 'Marce y Jesús en un mirador frente al embalse' },
   { src: 'fotos/juntos-2.webp', caption: 'De mis días favoritos', date: '', location: 'Mompox', objectPosition: '43% 68%', zoom: 1.9, alt: 'Marce y Jesús abrazados frente a una iglesia amarilla' },
   { src: 'fotos/juntos-3.webp', caption: 'Este atardecer', date: '', location: 'Cartagena', objectPosition: '85% 45%', zoom: 1.12, alt: 'Marce y Jesús abrazados con el sol cayendo en el mar' },
-  { src: 'fotos/juntos-4.webp', caption: 'Y esta noche', date: '', location: 'Cartagena', objectPosition: '50% 65%', zoom: 1.1, alt: 'Marce y Jesús de noche con las cúpulas iluminadas' },
-  { src: 'fotos/juntos-5.webp', caption: 'Gracias por este momento', date: '', location: 'Cartagena', objectPosition: '50% 15%', zoom: 1.1, alt: 'Marce y Jesús sentados en una lancha' },
+  { src: 'fotos/juntos-8.webp', caption: 'Tú, yo y el mar', date: '', location: 'Coveñas', objectPosition: '50% 50%', zoom: 1, alt: 'Marce y Jesús riéndose frente al mar' },
+  { src: 'fotos/juntos-9.webp', caption: 'Gracias por este momento', date: '', location: 'Coveñas', objectPosition: '50% 50%', zoom: 1, alt: 'Marce y Jesús en el espejo; él hace un corazón con los dedos' },
   { src: 'fotos/juntos-6.webp', caption: 'Un kilómetro más, y otro, y otro', date: '', location: 'Carrera 5K', objectPosition: '48% 62%', zoom: 1.25, alt: 'Marce y Jesús con sus medallas después de correr' },
   { src: 'fotos/juntos-7.webp', caption: 'Y las que nos faltan', date: '', location: '', objectPosition: '50% 25%', zoom: 1, alt: 'Marce y Jesús con gorros de Navidad' }
 ];
@@ -43,7 +43,7 @@ const LIBROS = [
   { titulo: 'Lo que sigue', color: '#7c8a5c', texto: 'Que el 2027 sea de esas historias que uno no quiere soltar.' }
 ];
 
-/* La rocola. link: el de YouTube de cada canción. Sin canciones, Marce no ve la rocola. */
+/* La radio: cada canción es una emisora. link: el de YouTube. Sin canciones, Marce no ve la radio. */
 const CANCIONES = [
   // { titulo: 'Nombre', artista: 'Artista', link: 'https://www.youtube.com/watch?v=...' },
 ];
@@ -93,7 +93,7 @@ const ir = id => {
 const pista = new Audio();
 pista.loop = true; pista.preload = 'auto'; 
 const CANCION = 'fondo.mp3?v=1'; pista.src = CANCION;
-let disco = false;   // true mientras suena algo en la rocola
+let disco = false;   // true mientras suena algo en la radio
 let ac, salida, reloj, mudo = false, suena = '', paso = 0, proxima = 0;
 const ACORDES = [[38,57,62,66],[35,54,59,62],[43,59,62,67],[45,57,61,64],[38,57,62,66],[42,57,61,66],[43,59,62,66],[45,59,62,64]];
 const MELODIA = [78,0,0,76,0,74, 74,0,0,73,0,71, 71,0,74,0,79,0, 76,0,0,0,0,0, 78,0,0,81,0,78, 76,0,0,73,0,0, 74,0,71,0,74,0, 73,0,0,0,0,0];
@@ -459,34 +459,43 @@ abierto.addEventListener('close', () => {
   $('lee').textContent = f ? `Te ${f === 1 ? 'queda un libro' : 'quedan ' + f + ' libros'}` : 'Los leíste todos';
 });
 
-/* ---------- La rocola ---------- */
-const pantalla = $('pantalla'), vinilo = $('vinilo');
-const temas = CANCIONES.length ? CANCIONES : previa ? [1, 2, 3, 4, 5].map(n => ({ titulo: 'Aquí va la canción ' + n, artista: 'Artista', link: '' })) : [];
+/* ---------- La radio ---------- */
+const pantalla = $('pantalla'), parlante = $('parlante'), dial = $('dial');
+const temas = CANCIONES.length ? CANCIONES : previa ? [1, 2, 3, 4, 5, 6].map(n => ({ titulo: 'Aquí va la canción ' + n, artista: 'Artista', link: '' })) : [];
 const idVideo = l => (String(l).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+const lugar = n => temas.length < 2 ? 50 : 7 + 86 * n / (temas.length - 1);
+let emisora = -1;
+const mostrar = n => {
+  const t = temas[n]; $('aguja').style.left = (t ? lugar(n) : 1.5) + '%';
+  $('titulo').textContent = t ? t.titulo : 'Radio apagada'; $('artista').textContent = t ? t.artista : 'Mueve el dial o gira una perilla';
+  dial.setAttribute('aria-valuetext', t ? `${t.titulo}, ${t.artista}` : 'Apagada');
+};
 const apagar = () => {
-  pantalla.replaceChildren(vinilo); vinilo.classList.remove('gira'); $('suenaAhora').textContent = 'Escoge una canción';
-  document.querySelectorAll('#temas button').forEach(b => b.setAttribute('aria-pressed', false));
+  emisora = -1; mostrar(-1); pantalla.replaceChildren(parlante); $('radio').classList.remove('viva'); $('enYoutube').hidden = true;
   if (disco) { disco = false; $('musica').hidden = false; if (!mudo) suena ? sonar(true) : musica(); }
 };
-temas.forEach((t, n) => {
-  const b = document.createElement('button'), k = document.createElement('kbd'), s = document.createElement('span'), a = document.createElement('small');
-  k.textContent = 'ABCDEFGH'[n / 4 | 0] + (n % 4 + 1); s.textContent = t.titulo; a.textContent = t.artista; s.append(a); b.append(k, s); b.setAttribute('aria-pressed', false);
-  b.onclick = () => {
-    if (b.getAttribute('aria-pressed') === 'true') return apagar();
-    document.querySelectorAll('#temas button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const id = idVideo(t.link), aviso = $('suenaAhora'); aviso.textContent = `${t.titulo} · ${t.artista}`;
-    const r = b.getBoundingClientRect(); destello(r.left + 24, r.top + r.height / 2, 12);
-    if (!id) { pantalla.replaceChildren(vinilo); vinilo.classList.add('gira'); return; }
-    if (suena && !disco) sonar(false);          // la canción de fondo espera
-    disco = true; $('musica').hidden = true;
-    const f = document.createElement('iframe'); f.title = t.titulo; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; pantalla.replaceChildren(f);
-    const l = document.createElement('a'); l.href = 'https://youtu.be/' + id; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Abrir en YouTube'; aviso.append(' ', l);
-  };
-  $('temas').append(b);
-});
-if (temas.length) $('aRocola').textContent = 'Hay una rocola';
+const sintonizar = n => {
+  emisora = (n + temas.length) % temas.length; const id = idVideo(temas[emisora].link);
+  dial.value = emisora; mostrar(emisora); $('radio').classList.add('viva');
+  if (ac && ac.state === 'running' && !mudo) soplo(ac.currentTime, .45, 'highpass', 1500, .035, .03);   // estática al cambiar
+  if (!id) return pantalla.replaceChildren(parlante);
+  if (suena && !disco) sonar(false);          // la canción de fondo espera
+  disco = true; $('musica').hidden = true;
+  const f = document.createElement('iframe'); f.title = temas[emisora].titulo; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; pantalla.replaceChildren(f);
+  $('enYoutube').href = 'https://youtu.be/' + id; $('enYoutube').hidden = false;
+};
+dial.max = Math.max(0, temas.length - 1);
+$('numeros').innerHTML = temas.map((_, n) => `<span style="left:${lugar(n)}%">${Math.round(lugar(n) / 100 * 20 + 88)}</span>`).join('');
+dial.addEventListener('input', () => mostrar(+dial.value));
+dial.addEventListener('change', () => sintonizar(+dial.value));
+dial.addEventListener('click', () => { if (emisora !== +dial.value) sintonizar(+dial.value); });
+$('perillaA').onclick = () => sintonizar(emisora < 0 ? temas.length - 1 : emisora - 1);
+$('perillaB').onclick = () => sintonizar(emisora + 1);
+$('encender').onclick = () => emisora < 0 ? sintonizar(0) : apagar();
+if (temas.length) $('aRocola').textContent = 'Enciende la radio';
 $('aRocola').onclick = () => ir(temas.length ? 'rocola' : 'fin');
+mostrar(-1);
 
 /* ---------- Próximo capítulo ---------- */
 const CLAVE = 'para-marce-planes-2027';
