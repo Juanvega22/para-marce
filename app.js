@@ -89,9 +89,10 @@ const ir = id => {
 };
 
 /* ---------- Música ----------
-   Si existe cancion.mp3 junto a esta página, suena esa. Si no, un piano original. */
+   Si existe fondo.mp3 junto a esta página, suena esa. Si no, un piano original. */
 const pista = new Audio();
-pista.loop = true; pista.preload = 'auto'; pista.src = 'cancion.mp3?v=1';
+pista.loop = true; pista.preload = 'auto'; 
+const CANCION = 'fondo.mp3?v=1'; pista.src = CANCION;
 let disco = false;   // true mientras suena algo en la rocola
 let ac, salida, reloj, mudo = false, suena = '', paso = 0, proxima = 0;
 const ACORDES = [[38,57,62,66],[35,54,59,62],[43,59,62,67],[45,57,61,64],[38,57,62,66],[42,57,61,66],[43,59,62,66],[45,59,62,64]];
@@ -131,32 +132,49 @@ const prepararAudio = () => {
 };
 const piano = () => {
   if (!ac || suena === 'piano') return;
-  suena = 'piano'; paso = 0; clearInterval(reloj); reloj = setInterval(programar, 120);
+  suena = 'piano'; paso = 0; clearInterval(reloj); reloj = setInterval(programar, 120); $('musica').classList.add('sonando');
 };
+/* Arranca la canción. Si no avanza en unos segundos la vuelve a pedir sin caché; si tampoco, entra el piano */
+let intentos = 0, guardia;
 const musica = () => {
   if (suena || mudo || disco) return;
-  $('musica').classList.add('on');
-  prepararAudio();
-  if (pista.error) return piano();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}   // iPhone en silencio
   suena = 'mp3';
-  pista.play().catch(e => { if (suena !== 'mp3') return; suena = ''; if (e.name === 'NotSupportedError' || pista.error) piano(); });
+  const p = pista.play();   // primero la canción: tiene que salir del mismo toque
+  prepararAudio();
+  if (p) p.catch(e => { if (suena === 'mp3' && e.name === 'NotAllowedError') suena = ''; else if (suena === 'mp3' && e.name !== 'AbortError') otroIntento(); });
+  vigilar();
 };
+const vigilar = () => {
+  clearTimeout(guardia); const antes = pista.currentTime;
+  guardia = setTimeout(() => { if (suena === 'mp3' && !mudo && !disco && !document.hidden && pista.currentTime === antes) otroIntento(); }, 7000);
+};
+const otroIntento = () => {
+  if (suena !== 'mp3') return;
+  if (++intentos > 2) { pista.pause(); return piano(); }
+  pista.src = CANCION + '&r=' + Date.now(); pista.play().catch(() => {}); vigilar();
+};
+/* El botón dice la verdad: titila mientras no suene y se queda quieto cuando sí */
+const estado = () => $('musica').classList.toggle('sonando', suena === 'piano' || (!pista.paused && pista.currentTime > 0));
+for (const n of ['playing', 'timeupdate', 'pause', 'emptied']) pista.addEventListener(n, estado);
+
 const sonar = si => {
   if (suena === 'mp3') si ? pista.play().catch(() => {}) : pista.pause();
   else if (ac) si ? ac.resume() : ac.suspend();
 };
 const pararMusica = () => {
-  clearInterval(reloj); pista.pause(); try { pista.currentTime = 0; } catch (_) {}
+  clearInterval(reloj); clearTimeout(guardia); intentos = 0; pista.pause(); try { pista.currentTime = 0; } catch (_) {}
   if (ac) ac.suspend(); suena = ''; paso = 0; proxima = 0;
 };
 $('musica').onclick = () => {
+  if (!suena && !mudo) return musica();   // aún no suena: este toque la enciende
   mudo = !mudo; $('musica').classList.toggle('mudo', mudo);
   $('musica').setAttribute('aria-label', mudo ? 'Activar la música' : 'Silenciar la música');
   if (disco) return;
   suena ? sonar(!mudo) : musica();
 };
 /* El navegador solo permite sonido después de un toque: cualquiera sirve */
-document.addEventListener('click', e => { if (!e.target.closest('#musica')) musica(); });
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, e => { if (!e.target.closest?.('#musica, #otra')) musica(); }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (suena && !mudo && !disco) sonar(!document.hidden); });
 
 /* ---------- Lienzo: pétalos, luciérnagas y noche de Año Nuevo ---------- */

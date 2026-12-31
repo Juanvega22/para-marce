@@ -28,6 +28,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--oro);outli
 .escena.ver{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .9s}
 #musica{position:fixed;z-index:9;right:10px;top:10px;width:44px;height:44px;padding:11px;border-radius:50%;background:#2b0612b0;display:none}
 #musica.on{display:block}
+#musica:not(.sonando):not(.mudo){animation:llama 1.6s ease-in-out infinite}
+@keyframes llama{50%{background:#a3182f;transform:scale(1.12)}}
 #musica.mudo .onda,#musica:not(.mudo) .raya{display:none}
 
 /* 0. Espera */
