@@ -71,18 +71,18 @@ const LIBROS = [
     'Eso es lo que te quiero dar este año: un lugar tranquilo para ti, y un futuro para los dos.' ] }
 ];
 
-/* La radio: cada canción es una emisora. link: el de YouTube. Sin canciones, Marce no ve la radio. */
+/* La radio: cada canción es una emisora. archivo: el MP3, dentro de la carpeta radio. Sin canciones, Marce no ve la radio. */
 const CANCIONES = [
-  { titulo: 'Demons (en español)', artista: 'Imagine Dragons · versión de Aureal', link: 'https://www.youtube.com/watch?v=5fH1UnboLRY' },
-  { titulo: 'Medicine', artista: 'Daughter', link: 'https://www.youtube.com/watch?v=sf6mkYz4mx0' },
-  { titulo: 'Liability', artista: 'Lorde', link: 'https://www.youtube.com/watch?v=BtvJaNeELic' },
-  { titulo: 'Surrender', artista: 'Birdy', link: 'https://www.youtube.com/watch?v=bwNzGT-UX7c' },
-  { titulo: 'Waves', artista: 'Imagine Dragons', link: 'https://www.youtube.com/watch?v=anLxLPzgIG4' },
-  { titulo: 'Wait', artista: 'M83', link: 'https://www.youtube.com/watch?v=lAwYodrBr2Q' },
-  { titulo: 'Muñeca de trapo', artista: 'La Oreja de Van Gogh', link: 'https://www.youtube.com/watch?v=d3et8s2z9wg' },
-  { titulo: 'All I Want', artista: 'Kodaline', link: 'https://www.youtube.com/watch?v=mtf7hC17IBM' },
-  { titulo: 'Ride', artista: 'Twenty One Pilots', link: 'https://www.youtube.com/watch?v=Pw-0pbY9JeU' },
-  { titulo: 'Cornfield Chase', artista: 'Hans Zimmer · Interstellar', link: 'https://www.youtube.com/watch?v=JuSsvM8B4Jc' },
+  { titulo: 'Demons (en español)', artista: 'Imagine Dragons · versión de Aureal', archivo: 'radio/01.mp3' },
+  { titulo: 'Medicine', artista: 'Daughter', archivo: 'radio/02.mp3' },
+  { titulo: 'Liability', artista: 'Lorde', archivo: 'radio/03.mp3' },
+  { titulo: 'Surrender', artista: 'Birdy', archivo: 'radio/04.mp3' },
+  { titulo: 'Waves', artista: 'Imagine Dragons', archivo: 'radio/05.mp3' },
+  { titulo: 'Wait', artista: 'M83', archivo: 'radio/06.mp3' },
+  { titulo: 'Muñeca de trapo', artista: 'La Oreja de Van Gogh', archivo: 'radio/07.mp3' },
+  { titulo: 'All I Want', artista: 'Kodaline', archivo: 'radio/08.mp3' },
+  { titulo: 'Ride', artista: 'Twenty One Pilots', archivo: 'radio/09.mp3' },
+  { titulo: 'Cornfield Chase', artista: 'Hans Zimmer · Interstellar', archivo: 'radio/10.mp3' },
 ];
 
 /* Vales que ella puede cobrar por WhatsApp */
@@ -215,7 +215,7 @@ const vigilar = () => {
   guardia = setTimeout(() => { if (suena === 'mp3' && !mudo && !disco && !document.hidden && pista.currentTime === antes) otroIntento(); }, 7000);
 };
 const otroIntento = () => {
-  if (suena !== 'mp3') return;
+  if (suena !== 'mp3' || disco) return;
   if (++intentos > 2) { pista.pause(); return piano(); }
   pista.src = CANCION + '&r=' + Date.now(); pista.play().catch(() => {}); vigilar();
 };
@@ -571,44 +571,67 @@ abierto.addEventListener('close', () => {
   $('lee').textContent = f ? `Te ${f === 1 ? 'queda un libro' : 'quedan ' + f + ' libros'}` : 'Los leíste todos';
 });
 
-/* ---------- La radio ---------- */
-const pantalla = $('pantalla'), parlante = $('parlante'), dial = $('dial');
-const temas = CANCIONES.length ? CANCIONES : previa ? [1, 2, 3, 4, 5, 6].map(n => ({ titulo: 'Aquí va la canción ' + n, artista: 'Artista', link: '' })) : [];
-const idVideo = l => (String(l).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+/* ---------- La radio ---------- Suena con sus propios MP3. Mientras se usa, la canción de fondo se calla */
+const dial = $('dial'), avanza = $('avanza'), lista = $('lista'), temas = CANCIONES;
+const radio = new Audio(); radio.preload = 'auto';
 const lugar = n => temas.length < 2 ? 50 : 7 + 86 * n / (temas.length - 1);
-let emisora = -1;
+const reloj2 = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+let emisora = -1, quiere = false, reintento = false;   // quiere: ella la dejó sonando
 const mostrar = n => {
-  const t = temas[n]; $('aguja').style.left = (t ? lugar(n) : 1.5) + '%';
-  $('titulo').textContent = t ? t.titulo : 'Radio apagada'; $('artista').textContent = t ? t.artista : `${temas.length} canciones: mueve el dial o gira una perilla`;
-  dial.setAttribute('aria-valuetext', t ? `${t.titulo}, ${t.artista}` : 'Apagada');
+  const t = temas[n]; $('aguja').style.left = lugar(n) + '%';
+  $('titulo').textContent = t.titulo; $('artista').textContent = t.artista;
+  dial.value = n; dial.setAttribute('aria-valuetext', `${t.titulo}, ${t.artista}`);
 };
-const apagar = () => {
-  emisora = -1; mostrar(-1); pantalla.replaceChildren(parlante); $('radio').classList.remove('viva'); $('enYoutube').hidden = true;
-  if (disco) { disco = false; $('musica').hidden = false; if (!mudo) suena ? sonar(true) : musica(); }
+const pintar = () => {
+  const viva = quiere && !radio.paused, d = radio.duration || 0, p = d ? radio.currentTime / d : 0;
+  $('radio').classList.toggle('viva', viva); $('radio').classList.toggle('carga', quiere && radio.readyState < 3);
+  $('encender').setAttribute('aria-label', quiere ? 'Pausar' : 'Reproducir'); $('encender').classList.toggle('pausar', quiere);
+  if (!avanza.matches(':active')) avanza.value = p * 1000;
+  avanza.style.setProperty('--p', avanza.value / 10 + '%');
+  $('va').textContent = reloj2(radio.currentTime); $('dura').textContent = d ? reloj2(d) : '';
 };
+const tocar = () => {
+  quiere = true;
+  if (!disco) { disco = true; if (suena) sonar(false); pista.pause(); $('musica').hidden = true; }   // fuera la canción de fondo
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}          // iPhone en silencio
+  radio.play().catch(e => { if (e.name === 'NotAllowedError') { quiere = false; $('artista').textContent = 'Toca el botón del centro para que suene'; pintar(); } });
+  pintar();
+};
+const pausar = () => { quiere = false; radio.pause(); pintar(); };
 const sintonizar = n => {
-  emisora = (n + temas.length) % temas.length; const id = idVideo(temas[emisora].link);
-  dial.value = emisora; mostrar(emisora); $('radio').classList.add('viva');
-  if (ac && ac.state === 'running' && !mudo) soplo(ac.currentTime, .45, 'highpass', 1500, .035, .03);   // estática al cambiar
-  if (!id) return pantalla.replaceChildren(parlante);
-  if (suena && !disco) sonar(false);          // la canción de fondo espera
-  disco = true; $('musica').hidden = true;
-  const f = document.createElement('iframe'); f.title = temas[emisora].titulo; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; pantalla.replaceChildren(f);
-  $('enYoutube').href = 'https://youtu.be/' + id; $('enYoutube').hidden = false;
+  emisora = (n + temas.length) % temas.length; reintento = false; mostrar(emisora);
+  radio.src = temas[emisora].archivo; tocar();
+  [...lista.children].forEach((b, i) => i === emisora ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  const b = lista.children[emisora]; lista.scrollTo({ top: b.offsetTop - (lista.clientHeight - b.offsetHeight) / 2, behavior: suave() });
+  if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: temas[emisora].titulo, artist: temas[emisora].artista }); } catch (_) {}
 };
+/* Al salir de la radio vuelve la canción de fondo */
+const apagar = () => { pausar(); if (disco) { disco = false; $('musica').hidden = false; if (!mudo) suena ? sonar(true) : musica(); } };
+for (const e of ['timeupdate', 'playing', 'waiting', 'pause', 'loadedmetadata', 'canplay']) radio.addEventListener(e, pintar);
+radio.addEventListener('ended', () => sintonizar(emisora + 1));
+radio.addEventListener('error', () => {
+  if (!quiere) return;
+  if (!reintento) { reintento = true; radio.src = temas[emisora].archivo + '?r=' + Date.now(); return tocar(); }
+  quiere = false; $('artista').textContent = 'No cargó. Revisa el internet y tócala otra vez'; pintar();
+});
+temas.forEach((t, n) => {
+  const b = document.createElement('button'), i = document.createElement('i'), c = document.createElement('b'), a = document.createElement('span');
+  i.innerHTML = '<u></u><u></u><u></u>'; c.textContent = t.titulo; a.textContent = t.artista; b.append(i, c, a);
+  b.onclick = () => n === emisora && !radio.error ? (quiere ? pausar() : tocar()) : sintonizar(n); lista.append(b);
+});
 dial.max = Math.max(0, temas.length - 1);
 const salto = temas.length < 7 ? 1 : (temas.length - 1) % 3 ? 2 : 3;   // con muchas canciones, menos números para que no se peguen
 $('numeros').innerHTML = temas.map((_, n) => n % salto ? '' : `<span style="left:${lugar(n)}%">${Math.round(lugar(n) / 100 * 20 + 88)}</span>`).join('');
 dial.addEventListener('input', () => mostrar(+dial.value));
-dial.addEventListener('change', () => sintonizar(+dial.value));
-dial.addEventListener('click', () => { if (emisora !== +dial.value) sintonizar(+dial.value); });
-$('perillaA').onclick = () => sintonizar(emisora < 0 ? temas.length - 1 : emisora - 1);
+dial.addEventListener('change', () => { if (emisora !== +dial.value) sintonizar(+dial.value); });
+avanza.addEventListener('input', () => { if (radio.duration) radio.currentTime = avanza.value / 1000 * radio.duration; pintar(); });
+$('perillaA').onclick = () => radio.currentTime > 4 ? (radio.currentTime = 0) : sintonizar(emisora - 1);
 $('perillaB').onclick = () => sintonizar(emisora + 1);
-$('encender').onclick = () => emisora < 0 ? sintonizar(0) : apagar();
-if (temas.length) $('aRocola').textContent = 'Enciende la radio';
-$('aRocola').onclick = () => ir(temas.length ? 'rocola' : 'vales');
-mostrar(-1);
+$('encender').onclick = () => quiere ? pausar() : emisora < 0 || radio.error ? sintonizar(Math.max(0, emisora)) : tocar();
+if ('mediaSession' in navigator) for (const [k, f] of [['previoustrack', () => sintonizar(emisora - 1)], ['nexttrack', () => sintonizar(emisora + 1)]])
+  try { navigator.mediaSession.setActionHandler(k, () => { if (disco) f(); }); } catch (_) {}
+if (temas.length) { $('aRocola').textContent = 'Enciende la radio'; mostrar(0); }
+$('aRocola').onclick = () => { if (!temas.length) return ir('vales'); ir('rocola'); emisora < 0 ? sintonizar(0) : tocar(); };
 
 /* ---------- Próximo capítulo ---------- */
 const CLAVE = 'para-marce-planes-2027';
