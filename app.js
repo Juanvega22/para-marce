@@ -700,7 +700,11 @@ const hora = Date.parse(APERTURA);
 let cuenta;
 const contar = () => {
   const s = Math.ceil((hora - Date.now()) / 1000);
-  if (s <= 0) { clearInterval(cuenta); return ir('regalo'); }
+  if (s <= 0) {
+    /* Pudo dejar la página abierta desde temprano: a la hora trae la última versión. Sin internet, abre la que ya tiene */
+    clearInterval(cuenta); const u = new URL(location.href); u.searchParams.set('a', Date.now());
+    return fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; location.replace(u); }).catch(() => ir('regalo'));
+  }
   const dos = n => String(n).padStart(2, '0');
   $('cD').textContent = s / 86400 | 0; $('cH').textContent = dos((s / 3600 | 0) % 24); $('cM').textContent = dos((s / 60 | 0) % 60); $('cS').textContent = dos(s % 60);
 };
