@@ -13,11 +13,26 @@ const CARTA = [
   'Jesús'
 ];
 
-/* Cada foto: { src: 'fotos/ella-1.webp', caption: '', date: '', location: '', objectPosition: '50% 50%', alt: '' }
+/* Cada foto: { src: 'fotos/ella-1.webp', caption: '', date: '', location: '', objectPosition: '50% 50%', zoom: 1, alt: '' }
    Las que no tengan src solo se ven en la vista previa; Marce nunca ve espacios vacíos. */
-const vacias = (n, frases) => Array.from({ length: n }, (_, i) => ({ src: '', caption: frases[i] || '', date: '', location: '', objectPosition: '50% 50%', alt: '' }));
-const FOTOS_ELLA = vacias(7, ['Esa sonrisa tuya']);
-const FOTOS_JUNTOS = vacias(7, ['Contigo, siempre bonito', 'De mis días favoritos', 'Gracias por este momento', 'Y las que nos faltan']);
+const FOTOS_ELLA = [
+  { src: 'fotos/ella-1.webp', caption: 'Hasta las palomas se lucieron', date: '', location: 'Tunja', objectPosition: '45% 66%', zoom: 1.3, alt: 'Marce sonriendo en una plaza con palomas volando' },
+  { src: 'fotos/ella-2.webp', caption: 'Y las flores, de fondo', date: '', location: 'Mompox', objectPosition: '52% 76%', zoom: 1.55, alt: 'Marce con vestido coral frente a una puerta con flores' },
+  { src: 'fotos/ella-3.webp', caption: 'Esa sonrisa tuya', date: '', location: 'Medellín', objectPosition: '72% 74%', zoom: 1.2, alt: 'Marce de blanco con la ciudad y la montaña detrás' },
+  { src: 'fotos/ella-4.webp', caption: 'Mirando siempre hacia arriba', date: '', location: 'Mompox', objectPosition: '47% 90%', zoom: 1, alt: 'Marce de espaldas mirando la torre de una iglesia' },
+  { src: 'fotos/ella-5.webp', caption: 'Un día de sol y tú', date: '', location: 'Guatapé', objectPosition: '70% 66%', zoom: 1.3, alt: 'Marce con gorra y gafas frente al embalse' },
+  { src: 'fotos/ella-6.webp', caption: 'Una tarde de mar', date: '', location: 'Cartagena', objectPosition: '48% 60%', zoom: 1.15, alt: 'Marce en una lancha con la bahía detrás' },
+  { src: 'fotos/ella-7.webp', caption: 'La misma sonrisa de siempre', date: '', location: '', objectPosition: '50% 50%', zoom: 1, alt: 'Marce sonriendo junto a una foto suya de niña' }
+];
+const FOTOS_JUNTOS = [
+  { src: 'fotos/juntos-1.webp', caption: 'Contigo, siempre bonito', date: '', location: 'Guatapé', objectPosition: '46% 70%', zoom: 1.5, alt: 'Marce y Jesús en un mirador frente al embalse' },
+  { src: 'fotos/juntos-2.webp', caption: 'De mis días favoritos', date: '', location: 'Mompox', objectPosition: '43% 68%', zoom: 1.9, alt: 'Marce y Jesús abrazados frente a una iglesia amarilla' },
+  { src: 'fotos/juntos-3.webp', caption: 'Este atardecer', date: '', location: 'Cartagena', objectPosition: '85% 45%', zoom: 1.12, alt: 'Marce y Jesús abrazados con el sol cayendo en el mar' },
+  { src: 'fotos/juntos-4.webp', caption: 'Y esta noche', date: '', location: 'Cartagena', objectPosition: '50% 65%', zoom: 1.1, alt: 'Marce y Jesús de noche con las cúpulas iluminadas' },
+  { src: 'fotos/juntos-5.webp', caption: 'Gracias por este momento', date: '', location: 'Cartagena', objectPosition: '50% 15%', zoom: 1.1, alt: 'Marce y Jesús sentados en una lancha' },
+  { src: 'fotos/juntos-6.webp', caption: 'Un kilómetro más, y otro, y otro', date: '', location: 'Carrera 5K', objectPosition: '48% 62%', zoom: 1.25, alt: 'Marce y Jesús con sus medallas después de correr' },
+  { src: 'fotos/juntos-7.webp', caption: 'Y las que nos faltan', date: '', location: '', objectPosition: '50% 25%', zoom: 1, alt: 'Marce y Jesús con gorros de Navidad' }
+];
 const TITULO_ELLA = 'Así te veo yo', TITULO_JUNTOS = 'Momentos que me gusta guardar';
 
 /* Los libros del árbol: lomo, color y lo que dice al abrirlo */
@@ -345,7 +360,7 @@ const FLECHA = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const contenido = (f, n, grande) => {
   if (f.src) {
     const i = new Image(); i.loading = 'lazy'; i.decoding = 'async'; i.alt = f.alt || f.caption || 'Foto ' + (n + 1);
-    if (!grande) i.style.objectPosition = f.objectPosition || '50% 50%';
+    if (!grande) { const p = f.objectPosition || '50% 50%'; i.style.objectPosition = i.style.transformOrigin = p; if (f.zoom) i.style.transform = `scale(${f.zoom})`; }
     i.src = f.src; return i;
   }
   const h = document.createElement('span'); h.className = 'hueco';

@@ -125,7 +125,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--oro);outli
 .marco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hueco{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--rosa)}
 .hueco svg{width:74px}
-figcaption{padding:10px 4px 14px;min-height:56px;font-size:21px;line-height:1.2;font-style:italic}
+figcaption{text-wrap:balance;padding:10px 4px 14px;min-height:56px;font-size:21px;line-height:1.2;font-style:italic}
 figcaption small{display:block;font:400 14px/1.4 var(--control)}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px 6px}
 .nav button,#visor>button{width:48px;height:48px;padding:13px}
