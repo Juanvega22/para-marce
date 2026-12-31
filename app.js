@@ -28,13 +28,22 @@ const LIBROS = [
   { titulo: 'Lo que sigue', color: '#7c8a5c', texto: 'Que el 2027 sea de esas historias que uno no quiere soltar.' }
 ];
 
+/* La rocola. link: el de YouTube de cada canción. Sin canciones, Marce no ve la rocola. */
+const CANCIONES = [
+  // { titulo: 'Nombre', artista: 'Artista', link: 'https://www.youtube.com/watch?v=...' },
+];
+
+/* Su respuesta llega por WhatsApp. Vacío: ella escoge tu chat. Con número (57300...): abre tu chat directo,
+   pero el número queda público en este repositorio. */
+const WHATSAPP = '';
+
 /* La nota final, con los mariachis. La última línea va con la letra de la firma */
 const NOTA_TITULO = '¿Por qué esta canción?';
 const NOTA = [
   'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal.',
   'Quiero que sepas que nunca te voy a dejar sola, y que voy a ser un buen hombre para ti.',
   'Te voy a querer hasta donde no te lo imaginas, y hasta donde menos te lo esperas.',
-  'Por eso, «Hasta dónde te quiero».',
+  'Por eso «Hasta dónde te quiero». Porque si me lo preguntas, te quiero más allá de donde se acaba el mapa.',
   'Jesús'
 ];
 
@@ -54,6 +63,7 @@ let actual = '', ciclo = 0;   // ciclo cambia al reiniciar y cancela todo lo que
 
 const pausaDe = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
 const ir = id => {
+  if (actual === 'rocola') apagar();
   actual = id;
   for (const s of document.querySelectorAll('.escena')) s.classList.toggle('ver', s.id === id);
   document.body.classList.toggle('final', id === 'fin' || id === 'motivo');
@@ -67,6 +77,7 @@ const ir = id => {
    Si existe cancion.mp3 junto a esta página, suena esa. Si no, un piano original. */
 const pista = new Audio();
 pista.loop = true; pista.preload = 'auto'; pista.src = 'cancion.mp3';
+let disco = false;   // true mientras suena algo en la rocola
 let ac, salida, reloj, mudo = false, suena = '', paso = 0, proxima = 0;
 const ACORDES = [[38,57,62,66],[35,54,59,62],[43,59,62,67],[45,57,61,64],[38,57,62,66],[42,57,61,66],[43,59,62,66],[45,59,62,64]];
 const MELODIA = [78,0,0,76,0,74, 74,0,0,73,0,71, 71,0,74,0,79,0, 76,0,0,0,0,0, 78,0,0,81,0,78, 76,0,0,73,0,0, 74,0,71,0,74,0, 73,0,0,0,0,0];
@@ -108,7 +119,7 @@ const piano = () => {
   suena = 'piano'; paso = 0; clearInterval(reloj); reloj = setInterval(programar, 120);
 };
 const musica = () => {
-  if (suena || mudo) return;
+  if (suena || mudo || disco) return;
   $('musica').classList.add('on');
   prepararAudio();
   if (pista.error) return piano();
@@ -126,11 +137,12 @@ const pararMusica = () => {
 $('musica').onclick = () => {
   mudo = !mudo; $('musica').classList.toggle('mudo', mudo);
   $('musica').setAttribute('aria-label', mudo ? 'Activar la música' : 'Silenciar la música');
+  if (disco) return;
   suena ? sonar(!mudo) : musica();
 };
 /* El navegador solo permite sonido después de un toque: cualquiera sirve */
 document.addEventListener('click', e => { if (!e.target.closest('#musica')) musica(); });
-document.addEventListener('visibilitychange', () => { if (suena && !mudo) sonar(!document.hidden); });
+document.addEventListener('visibilitychange', () => { if (suena && !mudo && !disco) sonar(!document.hidden); });
 
 /* ---------- Lienzo: pétalos, luciérnagas y noche de Año Nuevo ---------- */
 const lienzo = $('fx'), cx = lienzo.getContext('2d');
@@ -194,7 +206,7 @@ const cuadro = t => {
     if (t > proxFugaz) { fugaz(); proxFugaz = t + azar(1900, 4600); }
     if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
-  } else if (actual === 'carta' || actual === 'espera' || actual === 'arbol') {
+  } else if (actual === 'carta' || actual === 'espera' || actual === 'arbol' || actual === 'rocola') {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
   } else if (petalos.length < 12 && Math.random() < .03) petalo(azar(0, W), -12, azar(-12, 12), azar(28, 52));
 
@@ -414,11 +426,46 @@ abierto.addEventListener('close', () => {
   $('lee').textContent = f ? `Te ${f === 1 ? 'queda un libro' : 'quedan ' + f + ' libros'}` : 'Los leíste todos';
 });
 
+/* ---------- La rocola ---------- */
+const pantalla = $('pantalla'), vinilo = $('vinilo');
+const temas = CANCIONES.length ? CANCIONES : previa ? [1, 2, 3, 4, 5].map(n => ({ titulo: 'Aquí va la canción ' + n, artista: 'Artista', link: '' })) : [];
+const idVideo = l => (String(l).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+const apagar = () => {
+  pantalla.replaceChildren(vinilo); vinilo.classList.remove('gira'); $('suenaAhora').textContent = 'Escoge una canción';
+  document.querySelectorAll('#temas button').forEach(b => b.setAttribute('aria-pressed', false));
+  if (disco) { disco = false; $('musica').hidden = false; if (!mudo) suena ? sonar(true) : musica(); }
+};
+temas.forEach((t, n) => {
+  const b = document.createElement('button'), k = document.createElement('kbd'), s = document.createElement('span'), a = document.createElement('small');
+  k.textContent = 'ABCDEFGH'[n / 4 | 0] + (n % 4 + 1); s.textContent = t.titulo; a.textContent = t.artista; s.append(a); b.append(k, s); b.setAttribute('aria-pressed', false);
+  b.onclick = () => {
+    if (b.getAttribute('aria-pressed') === 'true') return apagar();
+    document.querySelectorAll('#temas button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const id = idVideo(t.link), aviso = $('suenaAhora'); aviso.textContent = `${t.titulo} · ${t.artista}`;
+    const r = b.getBoundingClientRect(); destello(r.left + 24, r.top + r.height / 2, 12);
+    if (!id) { pantalla.replaceChildren(vinilo); vinilo.classList.add('gira'); return; }
+    if (suena && !disco) sonar(false);          // la canción de fondo espera
+    disco = true; $('musica').hidden = true;
+    const f = document.createElement('iframe'); f.title = t.titulo; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; pantalla.replaceChildren(f);
+    const l = document.createElement('a'); l.href = 'https://youtu.be/' + id; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Abrir en YouTube'; aviso.append(' ', l);
+  };
+  $('temas').append(b);
+});
+if (temas.length) $('aRocola').textContent = 'Hay una rocola';
+$('aRocola').onclick = () => ir(temas.length ? 'rocola' : 'fin');
+
 /* ---------- Próximo capítulo ---------- */
 const CLAVE = 'para-marce-planes-2027';
 let marcados = [];
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(g)) marcados = g.filter(id => PLANES.some(p => p.id === id)); } catch (_) {}
-const anotar = () => { const n = marcados.length; $('nota').textContent = !n ? 'Marca los que te suenen' : n === PLANES.length ? 'Los tres. Hecho.' : n === 1 ? 'Anotado, un plan' : `Anotados, ${n} planes`; };
+const anotar = () => {
+  const n = marcados.length, lista = PLANES.filter(p => marcados.includes(p.id)).map(p => '• ' + p.texto).join('\n');
+  $('nota').textContent = !n ? 'Marca los que te suenen' : n === PLANES.length ? 'Los tres. Hecho.' : n === 1 ? 'Anotado, un plan' : `Anotados, ${n} planes`;
+  $('contarle').hidden = $('comoVa').hidden = !n;
+  $('contarle').href = `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(`Jesús, ya abrí tu carta. Para el 2027 escojo:\n${lista}`);
+  $('comoVa').textContent = WHATSAPP ? 'Se abre WhatsApp con tu respuesta lista' : 'Se abre WhatsApp: escoge el chat de Jesús y envíalo';
+};
 PLANES.forEach(p => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', marcados.includes(p.id));
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="m7 12.500 3.500 3.500L17 8.500"/></svg><span></span>';
