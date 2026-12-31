@@ -48,6 +48,16 @@ const CANCIONES = [
   // { titulo: 'Nombre', artista: 'Artista', link: 'https://www.youtube.com/watch?v=...' },
 ];
 
+/* Vales que ella puede cobrar por WhatsApp */
+const VALES = [
+  { vale: 'Un café y un libro', detalle: 'El libro lo escoges tú' },
+  { vale: 'Un abrazo cuando estés brava', detalle: 'Aunque la culpa sea mía' },
+  { vale: 'Una noche de anime', detalle: 'La que tú quieras, completa' }
+];
+
+/* A esta hora salen los fuegos artificiales en cualquier pantalla. Para probarlo: ?preview=1&medianoche=1 */
+const ANIO_NUEVO = '2027-01-01T00:00:00-05:00';
+
 /* Su respuesta llega por WhatsApp. Vacío: ella escoge tu chat. Con número (57300...): abre tu chat directo,
    pero el número queda público en este repositorio. */
 const WHATSAPP = '';
@@ -55,7 +65,7 @@ const WHATSAPP = '';
 /* La nota final, con los mariachis. La última línea va con la letra de la firma */
 const NOTA_TITULO = '¿Por qué esta canción?';
 const NOTA = [
-  'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal.',
+  'Porque muchas veces siento que nunca te he demostrado todo lo que significas para mí, ni todo el amor que siento por ti. Y yo sé que te he hecho sentir mal. Perdóname.',
   'Quiero que sepas que nunca te voy a dejar sola, y que voy a ser un buen hombre para ti.',
   'Te voy a querer hasta donde no te lo imaginas, y hasta donde menos te lo esperas.',
   'Por eso «¿Hasta dónde te quiero?». Porque si me lo preguntas, te quiero más allá de donde se acaba el mapa.',
@@ -74,7 +84,7 @@ const $ = id => document.getElementById(id);
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const previa = new URLSearchParams(location.search).get('preview') === '1' || location.hash === '#preview';
 const azar = (a, b) => a + Math.random() * (b - a);
-let actual = '', ciclo = 0;   // ciclo cambia al reiniciar y cancela todo lo que estuviera en marcha
+let medianoche = false, actual = '', ciclo = 0;   // ciclo cambia al reiniciar y cancela todo lo que estuviera en marcha
 
 const pausaDe = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
 const ir = id => {
@@ -212,7 +222,7 @@ const soplo = (t, dur, tipo, hz, vol, ataque) => {
 };
 const trueno = () => {
   const t = performance.now();
-  if (actual === 'motivo') return;   // durante la nota solo suena la canción
+  if (actual === 'motivo' && !medianoche) return;   // durante la nota solo suena la canción
   if (!ac || ac.state !== 'running' || mudo || !suena || document.hidden || t - ultimoTrueno < 700) return;
   ultimoTrueno = t; soplo(ac.currentTime + .12, 1.1, 'lowpass', 320, TRUENO * 2.4, .02); soplo(ac.currentTime + .3, 1.3, 'bandpass', 3200, CHISPORROTEO, .2);
 };
@@ -232,14 +242,14 @@ const cielo = t => {
 const cuadro = t => {
   const d = Math.min((t - ultimo) / 1000, .05); ultimo = t;
   cx.clearRect(0, 0, W, H);
-  const fin = actual === 'fin' || actual === 'motivo';
+  const fin = medianoche || actual === 'fin' || actual === 'motivo';
   if (fin) {
     cielo(t);
     for (const b of bokeh) { b.y -= b.v * d; if (b.y < -.08) { b.y = 1.08; b.x = Math.random(); } }
     if (t > proxFugaz) { fugaz(); proxFugaz = t + azar(1900, 4600); }
     if (t > proxChispa) { cohete(); if (Math.random() < .35) cohete(); proxChispa = t + (t - inicioFin < 3600 ? 420 : azar(900, 2100)); }
     if (motas.length < 26 && Math.random() < .12) mota(azar(0, W), H + 6, azar(-8, 8), azar(-46, -18), azar(6, 12), azar(3, 8));
-  } else if (actual === 'carta' || actual === 'espera' || actual === 'arbol' || actual === 'rocola') {
+  } else if (actual === 'carta' || actual === 'espera' || ['arbol', 'rocola', 'mapa', 'vales'].includes(actual)) {
     if (motas.length < 16 && Math.random() < .06) mota(azar(0, W), azar(H * .15, H), azar(-9, 9), azar(-15, -4), azar(5, 10), azar(5, 11));
   } else if (petalos.length < 12 && Math.random() < .03) petalo(azar(0, W), -12, azar(-12, 12), azar(28, 52));
 
@@ -428,15 +438,55 @@ const galeria = (id, titulo, fotos) => {
   galerias[id] = g;
 };
 /* Una galería sin fotos se salta */
-const siguiente = de => ['carta', 'ella', 'juntos', 'arbol'].find((id, i, o) => i > o.indexOf(de) && (!galerias[id] || galerias[id].hay()));
-const rotulo = id => id === 'arbol' ? 'Mira debajo del árbol' : actual === 'carta' ? 'Ver las fotos' : 'Hay más fotos';
+const siguiente = de => ['carta', 'ella', 'juntos', 'mapa', 'arbol'].find((id, i, o) => i > o.indexOf(de) && (!galerias[id] || galerias[id].hay()));
+const rotulo = id => id === 'mapa' ? 'Mira nuestro mapa' : actual === 'carta' ? 'Ver las fotos' : 'Hay más fotos';
 galeria('ella', TITULO_ELLA, FOTOS_ELLA); galeria('juntos', TITULO_JUNTOS, FOTOS_JUNTOS);
 addEventListener('keydown', e => {
   const g = galerias[actual]; if (!g || !/^Arrow(Left|Right)$/.test(e.key)) return;
   e.preventDefault(); const s = e.key === 'ArrowLeft' ? -1 : 1; visor.open ? llevarV(cualV + s) : g.llevar(g.cual + s);
 });
 $('aFotos').onclick = () => ir(siguiente('carta'));
+$('aArbol').onclick = () => ir('arbol');
 $('aFin').onclick = () => ir('fin');
+$('aVales').onclick = () => ir('vales');
+
+/* ---------- Escribirle a Jesús ---------- */
+const whatsapp = t => `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(t);
+const escribirle = (titulo, ejemplo, armar) => {
+  const caja = $('eTexto'), poner = () => { const t = caja.value.trim(); $('eEnviar').href = whatsapp(armar(t)); $('eEnviar').classList.toggle('vacio', !t); };
+  $('eTit').textContent = titulo; caja.placeholder = ejemplo; caja.value = borradores[titulo] || ''; caja.oninput = () => { borradores[titulo] = caja.value; poner(); }; poner();
+  $('eAviso').textContent = WHATSAPP ? 'Se abre WhatsApp con tu mensaje listo' : 'Se abre WhatsApp: escoge el chat de Jesús y envíalo'; $('escribir').showModal();
+};
+const borradores = {};
+$('eEnviar').onclick = e => { if (!$('eTexto').value.trim()) { e.preventDefault(); $('eTexto').focus(); } };
+$('eCerrar').onclick = () => $('escribir').close();
+$('escribir').addEventListener('click', e => { if (e.target === $('escribir')) $('escribir').close(); });
+
+/* ---------- El mapa ----------
+   l: lado del nombre (i izquierda, d derecha). Las fotos salen de las galerías, por su location */
+const LUGARES = [{"n": "Cartagena", "x": 37.12, "y": 25.92, "l": "d"}, {"n": "Coveñas", "x": 34.47, "y": 36.78, "l": "i"}, {"n": "Mompox", "x": 50.97, "y": 38.55, "l": "d"}, {"n": "Medellín", "x": 35.78, "y": 71.49, "l": "i"}, {"n": "Guatapé", "x": 42.37, "y": 71.6, "l": "d"}, {"n": "Tunja", "x": 64.91, "y": 79.29, "l": "d"}];
+const conocidos = new Set();
+LUGARES.forEach(l => {
+  const fotos = [...FOTOS_ELLA, ...FOTOS_JUNTOS].filter(f => f.src && f.location === l.n); if (!fotos.length) return;
+  const b = document.createElement('button'); b.className = 'pin ' + l.l; b.style.cssText = `left:${l.x}%;top:${l.y}%`; b.textContent = l.n;
+  b.setAttribute('aria-label', `Ver ${fotos.length === 1 ? 'la foto' : 'las fotos'} de ${l.n}`);
+  b.onclick = () => {
+    b.classList.add('visto'); conocidos.add(l.n); const n = document.querySelectorAll('.pin:not(.sigue)').length - conocidos.size;
+    $('lugares').textContent = n > 0 ? (n === 1 ? 'Te falta un lugar' : `Te faltan ${n} lugares`) : 'Solo falta el próximo';
+    abierta = { llevar() {} }; rollo.replaceChildren(...fotos.map((f, i) => { const v = document.createElement('figure'); v.append(contenido(f, i, true), leyenda(f)); return v; }));
+    visor.showModal(); llevarV(0, 'auto'); flechasV();
+  };
+  $('pines').append(b);
+});
+{ const b = document.createElement('button'); b.className = 'pin sigue'; b.style.cssText = 'left:86.8%;top:91.2%'; b.textContent = '¿Y ahora a dónde?';
+  b.onclick = () => escribirle('¿Y ahora a dónde?', 'El lugar que tú quieras', t => `Jesús, nuestro próximo viaje es a: ${t}`); $('pines').append(b); }
+
+/* ---------- Vales ---------- */
+VALES.forEach(v => {
+  const a = document.createElement('a'), b = document.createElement('b'), d = document.createElement('span'), c = document.createElement('em');
+  b.textContent = v.vale; d.textContent = v.detalle; c.textContent = 'Cobrar'; a.append(b, d, c); a.target = '_blank'; a.rel = 'noopener';
+  a.href = whatsapp(`Jesús, quiero cobrar este vale: ${v.vale}`); $('talonario').append(a);
+});
 
 /* ---------- El árbol y los libros ---------- */
 const abierto = $('abierto'), LEE = $('lee').textContent;
@@ -494,7 +544,7 @@ $('perillaA').onclick = () => sintonizar(emisora < 0 ? temas.length - 1 : emisor
 $('perillaB').onclick = () => sintonizar(emisora + 1);
 $('encender').onclick = () => emisora < 0 ? sintonizar(0) : apagar();
 if (temas.length) $('aRocola').textContent = 'Enciende la radio';
-$('aRocola').onclick = () => ir(temas.length ? 'rocola' : 'fin');
+$('aRocola').onclick = () => ir(temas.length ? 'rocola' : 'vales');
 mostrar(-1);
 
 /* ---------- Próximo capítulo ---------- */
@@ -505,7 +555,7 @@ const anotar = () => {
   const n = marcados.length, lista = PLANES.filter(p => marcados.includes(p.id)).map(p => '• ' + p.texto).join('\n');
   $('nota').textContent = !n ? 'Marca los que te suenen' : n === PLANES.length ? 'Los tres. Hecho.' : n === 1 ? 'Anotado, un plan' : `Anotados, ${n} planes`;
   $('contarle').hidden = $('comoVa').hidden = !n;
-  $('contarle').href = `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(`Jesús, ya abrí tu carta. Para el 2027 escojo:\n${lista}`);
+  $('contarle').href = whatsapp(`Jesús, ya abrí tu carta. Para el 2027 escojo:\n${lista}`);
   $('comoVa').textContent = WHATSAPP ? 'Se abre WhatsApp con tu respuesta lista' : 'Se abre WhatsApp: escoge el chat de Jesús y envíalo';
 };
 PLANES.forEach(p => {
@@ -538,6 +588,7 @@ const leerNota = async () => {
   }
 };
 $('aNota').onclick = () => ir('motivo');
+$('responder').onclick = () => escribirle('Cuéntame qué sentiste', 'Lo que te nazca', t => `Jesús, ya leí tu carta.\n\n${t}`);
 
 /* ---------- Volver a abrirla ---------- */
 $('otra').onclick = e => {
@@ -552,8 +603,21 @@ $('otra').onclick = e => {
   for (const g of Object.values(galerias)) g.reiniciar();
   document.querySelectorAll('#libros button').forEach(b => b.classList.remove('sale', 'leido')); $('lee').textContent = LEE;
   void document.body.offsetWidth; document.body.classList.remove('quieta');
+  conocidos.clear(); document.querySelectorAll('.pin').forEach(b => b.classList.remove('visto')); $('lugares').textContent = 'Toca cada lugar';
   ir('regalo');
 };
+
+/* ---------- Medianoche ---------- */
+const doce = $('doce'), nueva = Date.parse(ANIO_NUEVO), pruebaDoce = previa && location.search.includes('medianoche=1');
+const lasDoce = () => {
+  medianoche = true; const escribiendo = !detenida; detenida = true;          // la carta espera
+  limpiarLienzo(); doce.prepend(lienzo); doce.showModal(); medir(); const t = performance.now(); inicioFin = t; proxChispa = t + 200; proxFugaz = t + 2500; if (quieto) cielo(0); else fugaz(true);
+  doce.addEventListener('close', () => { medianoche = false; $('noche').after(lienzo); limpiarLienzo(); medir(); if (escribiendo) detenida = false; if (quieto && (actual === 'fin' || actual === 'motivo')) cielo(0); }, { once: true });
+};
+$('seguir').onclick = () => doce.close();
+const abrio = Date.now();
+if (pruebaDoce) setTimeout(lasDoce, 8000);
+else if (abrio < nueva) { const r = setInterval(() => { if (Date.now() >= nueva) { clearInterval(r); if (Date.now() - nueva < 36e5) lasDoce(); } }, 500); }
 
 /* ---------- Carta programada ---------- */
 const hora = Date.parse(APERTURA);

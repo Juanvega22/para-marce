@@ -140,6 +140,21 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 #visor>button{position:absolute;z-index:2;border-radius:50%;background:#2b0612b0}
 #cerrar{right:10px;top:10px}#vAnt{left:6px;top:calc(50% - 24px)}#vSig{right:6px;top:calc(50% - 24px)}
 
+/* 4b. Mapa: papel de carta de navegación */
+#mapa{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;text-align:center;padding:52px 12px 20px;color:var(--tinta);background:radial-gradient(120% 80% at 50% 40%,#fffaf0,#f3e4ca 60%,#e3cda9)}
+#mapa h2{font-size:33px;line-height:1.05;padding:0 50px;text-wrap:balance}#mapa>p{font-style:italic;font-size:21px}
+#carta-mapa{position:relative;width:min(100%,540px,83.5vh - 205px);width:min(100%,540px,83.5dvh - 205px);aspect-ratio:380/455;margin:4px 0 10px;align-self:center}
+#carta-mapa svg{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(#000 86%,transparent),linear-gradient(90deg,transparent,#000 7% 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 86%,transparent),linear-gradient(90deg,transparent,#000 7% 93%,transparent);mask-composite:intersect}
+#ruta{stroke-dasharray:1;stroke-dashoffset:1}.ver #ruta{animation:trazar 3.6s .7s ease-in-out forwards}
+@keyframes trazar{to{stroke-dashoffset:0}}
+.pin{position:absolute;min-height:44px;padding:0 9px;font:500 21px/44px var(--letra);white-space:nowrap;translate:0 -50%;text-shadow:0 0 4px #fffaf0,0 0 4px #fffaf0,0 0 8px #fffaf0}
+.pin::before{content:"";position:absolute;top:15px;width:14px;height:14px;border-radius:50%;background:#fffaf0;border:3px solid var(--lacre);transition:background .3s}
+.pin.visto::before{background:var(--lacre);box-shadow:0 0 0 3px #a3182f44}
+.pin.d{padding-left:14px}.pin.d::before{left:-7px}.pin.i{padding-right:14px;translate:-100% -50%}.pin.i::before{right:-7px}
+.pin.sigue{translate:-72% -50%;padding:0 15px;font-size:19px;font-style:italic;background:var(--lacre);color:#fffaf0;text-shadow:none;border-radius:99px;box-shadow:0 5px 12px #4a122266;animation:latir2 2.4s infinite}.pin.sigue::before{display:none}
+@keyframes latir2{50%{scale:1.05}}
+#mapa .boton{background:var(--vino);color:var(--papel)}
+
 /* 5. Árbol y libros */
 .nav button:disabled{opacity:.3}
 #arbol{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;text-align:center;padding:56px 14px 22px;background:radial-gradient(70% 45% at 50% 48%,#ffd98f33,transparent)}
@@ -200,7 +215,30 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 .viva #encender{background:radial-gradient(circle,#ffd98f 6px,#2b0612 7px 11px,#ffd98f66 12px,transparent 20px)}
 #enYoutube{color:#fffaf0;font:400 14px var(--control);text-underline-offset:3px;padding:2px 8px}
 .repisa{flex:none;width:calc(100% + 32px);height:14px;margin-top:-3px;background:linear-gradient(#94682f,#6b3a2a);box-shadow:0 12px 18px #4a122255}
-#rocola #aFin{flex:none;margin:20px 0 22px;background:var(--vino);color:var(--papel)}
+#rocola #aVales{flex:none;margin:20px 0 22px;background:var(--vino);color:var(--papel)}
+
+/* 5c. Vales */
+#vales{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;text-align:center;padding:56px 18px 22px}
+#vales h2{font-size:35px;line-height:1.05;padding:0 34px;text-wrap:balance}#vales>p{font-style:italic;font-size:20px;margin-top:4px}
+#talonario{align-self:center;display:grid;gap:16px;width:100%;max-width:400px}
+#talonario a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 84px;padding:16px 0 16px 24px;min-height:98px;align-content:center;text-align:left;text-decoration:none;color:var(--tinta);background:radial-gradient(circle at 0 50%,transparent 11px,#fffaf0 11.500px) 0 0/calc(100% - 84px) 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,var(--oro) 11.500px) 100% 0/84px 100% no-repeat;filter:drop-shadow(0 8px 12px #0007)}
+#talonario b{font-weight:500;font-size:25px;line-height:1.08;padding-right:12px}#talonario span{grid-column:1;font:400 15px/1.350 var(--control);color:#7a3a48;padding-right:12px;margin-top:3px}
+#talonario em{grid-area:1/2/3/3;place-self:center;font:500 16px var(--control);rotate:-90deg}
+#talonario::before{content:none}
+
+/* Escribirle y medianoche */
+#escribir,#doce{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;color:var(--tinta);background:#2b0612c9}
+#escribir[open],#doce[open]{display:grid;place-items:center}
+.esquela{position:relative;width:100%;max-width:420px;padding:26px 20px 20px;text-align:center;background:linear-gradient(170deg,#fffaf0,#f3e4ca);border-radius:6px;box-shadow:0 24px 50px #000a}
+.esquela label{display:block;font-size:31px;line-height:1.1;font-style:italic;padding:0 34px 14px}
+.esquela textarea{width:100%;padding:12px 14px;font:500 21px/1.350 var(--letra);color:var(--tinta);background:#fffdf8;border:1px solid #a67863;border-radius:6px;resize:none}.esquela textarea::placeholder{color:#7a5a4c}
+.esquela textarea:focus{outline:2px solid var(--lacre)}
+#eEnviar{display:inline-block;margin:14px 0 8px;font:500 16px/1.3 var(--control);text-decoration:none;background:var(--vino);color:var(--papel)}#eEnviar.vacio{opacity:.6}
+#eAviso{font:400 14px/1.4 var(--control)}#eCerrar{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:12px}
+#doce{color:var(--papel);text-align:center;background:linear-gradient(var(--noche),var(--noche2) 50%,var(--ocaso))}#doce::backdrop{background:var(--noche)}
+#doce #fx{z-index:0}#doce>div{position:relative;z-index:1;margin-top:26vh;animation:entra 1.600s 1.200s both;text-shadow:0 2px 14px #0d0716}
+#doce h2{font-variant-numeric:lining-nums;font-size:min(12.5vw,58px);line-height:1.02;font-style:italic;color:#ffd98f;margin:4px 0 10px}#doce p{font-size:22px;text-wrap:balance}#doce .boton{margin-top:24px;text-shadow:none}
+#cierre{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin-top:10px}#cierre #otra{margin:0;padding-inline:16px}
 
 /* 6. Cierre */
 #noche .lejos{left:auto;right:3%;bottom:12%;width:62px;height:68px;filter:drop-shadow(0 0 12px #ffd98f88)}
@@ -268,6 +306,5 @@ figcaption small{display:block;font:400 14px/1.4 var(--control)}
 @keyframes trompa{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-9deg)}}
 .nota{position:absolute;top:0;width:17px;color:#ffd98f;opacity:0;animation:flota 3.6s ease-out infinite}
 @keyframes flota{0%{opacity:0;transform:translateY(26px)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-44px) rotate(14deg)}}
-#motivo #otra{margin-top:10px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
