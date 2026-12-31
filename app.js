@@ -6,7 +6,8 @@ const APERTURA = '2026-12-31T23:59:00-05:00';
 const CARTA = [
   'Marce,',
   'Antes de que se acabe el año quería escribirte con calma y decirte la verdad.',
-  'Primero, gracias. Por los viajes, por tu risa, por escucharme y por estar. Cuando pienso en lo mejor que me dejó este año, sales tú.',
+  'Primero, gracias. Por tu compañía, por tu risa, por escucharme y por quedarte cuando no te lo puse fácil.',
+  'Eres lo más bonito que me ha pasado. Mereces que te cuiden, que te escuchen y que te escojan de primera, siempre.',
   'Pero también te hice daño, y no lo voy a disfrazar.',
   'Te dije mentiras. Muchas veces preferí la calle, o a otras personas, y no te elegí a ti. Te dejé por fuera. No te di el valor que te mereces ni te demostré el amor que te tenía. Y por mi culpa hubo noches en que no dormiste.',
   'Tú me perdonabas y yo la volvía a embarrar. Hasta en este diciembre. Muchas veces te dije que iba a cambiar y no cambié, así que entiendo si hoy te cuesta creerme.',
@@ -71,9 +72,9 @@ const VALES = [
 
 /* Los buenos deseos. Salen a medianoche si tiene la carta abierta, y siempre en la notica del cierre */
 const DESEOS = [
-  'Yo sé que este no fue un año fácil.',
-  'Por eso te deseo que todos tus éxitos se te hagan realidad, que consigas un buen trabajo, uno que te guste y donde te valoren, y que no te falten la salud ni la tranquilidad.',
-  'Y cuando algo se ponga difícil, acuérdate de que cuentas conmigo.'
+  'Este año te fallé, y me arrepiento de verdad. Voy a ser mejor para ti, y no de palabra.',
+  'Deseo que cada uno de tus sueños se te haga realidad. Que consigas ese buen trabajo donde te valoren, que te vaya bien en todo lo que hagas, y que nunca te falten la salud ni la tranquilidad.',
+  'Y ojalá me dejes estar a tu lado para aplaudirte, cuidarte y quererte bonito, como siempre lo mereciste.'
 ];
 
 /* A esta hora salen los fuegos artificiales en cualquier pantalla. Para probarlo: ?preview=1&medianoche=1 */
@@ -348,7 +349,12 @@ $('sob').onclick = async () => {
 };
 
 /* ---------- Carta ---------- */
-$('pet').innerHTML = [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 70 34)" d="M70 34C54 24 58 6 70 8S86 24 70 34"/>`).join('');
+/* Tulipanes: cada .jardin se llena solo */
+const PETALOS = ['#c22a45', '#f3c9c6', '#d9546c', '#e2bd7c', '#ff9fae'];
+document.querySelectorAll('.jardin').forEach(j => {
+  const n = +j.dataset.n;
+  j.innerHTML = Array.from({ length: n }, (_, i) => `<svg viewBox="0 0 60 120" style="color:${PETALOS[(i * 3 + i % 2) % 5]};height:${[78, 100, 86, 96, 72, 92][i % 6]}%;--g:${[-7, 3, -3, 6, -5, 8][i % 6]}deg;animation-delay:${-i * .7}s"><use href="#tulipan"/></svg>`).join('');
+});
 const letras = [];
 CARTA.forEach((linea, n) => {
   const p = document.createElement('p');
