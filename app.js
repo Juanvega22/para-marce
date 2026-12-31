@@ -33,6 +33,15 @@ const FOTOS_JUNTOS = [
   { src: 'fotos/juntos-6.webp', caption: 'Un kilómetro más, y otro, y otro', date: '', location: 'Carrera 5K', objectPosition: '48% 62%', zoom: 1.25, alt: 'Marce y Jesús con sus medallas después de correr' },
   { src: 'fotos/juntos-7.webp', caption: 'Y las que nos faltan', date: '', location: '', objectPosition: '50% 25%', zoom: 1, alt: 'Marce y Jesús con gorros de Navidad' }
 ];
+/* Estas solo salen en el mapa, junto con todas las de las galerías */
+const FOTOS_MAPA = [
+  { src: 'fotos/ella-6.webp', caption: 'Con el faro atrás', location: 'Cartagena', alt: 'Marce en una lancha con la bahía detrás' },
+  { src: 'fotos/juntos-5.webp', caption: 'En la lancha', location: 'Cartagena', alt: 'Marce y Jesús sentados en una lancha' },
+  { src: 'fotos/juntos-4.webp', caption: 'Y esa noche', location: 'Cartagena', alt: 'Marce y Jesús de noche con las cúpulas iluminadas' },
+  { src: 'fotos/ella-9.webp', caption: 'Sol, palmeras y tú', location: 'Coveñas', alt: 'Marce sonriendo con gafas entre palmeras' },
+  { src: 'fotos/juntos-10.webp', caption: 'Listos para la playa', location: 'Coveñas', alt: 'Marce y Jesús frente al espejo' },
+  { src: 'fotos/ella-10.webp', caption: 'Así de linda', location: '', alt: 'Marce de perfil' }
+];
 const TITULO_ELLA = 'Así te veo yo', TITULO_JUNTOS = 'Momentos que me gusta guardar';
 
 /* Los libros del árbol: lomo, color y lo que dice al abrirlo */
@@ -53,6 +62,13 @@ const VALES = [
   { vale: 'Un café y un libro', detalle: 'El libro lo escoges tú' },
   { vale: 'Un abrazo cuando estés brava', detalle: 'Aunque la culpa sea mía' },
   { vale: 'Una noche de anime', detalle: 'La que tú quieras, completa' }
+];
+
+/* Los buenos deseos. Salen a medianoche si tiene la carta abierta, y siempre en la notica del cierre */
+const DESEOS = [
+  'Yo sé que este no fue un año fácil.',
+  'Por eso te deseo que todos tus éxitos se te hagan realidad, que consigas un buen trabajo, uno que te guste y donde te valoren, y que no te falten la salud ni la tranquilidad.',
+  'Y cuando algo se ponga difícil, acuérdate de que cuentas conmigo.'
 ];
 
 /* A esta hora salen los fuegos artificiales en cualquier pantalla. Para probarlo: ?preview=1&medianoche=1 */
@@ -87,16 +103,26 @@ const azar = (a, b) => a + Math.random() * (b - a);
 let medianoche = false, actual = '', ciclo = 0;   // ciclo cambia al reiniciar y cancela todo lo que estuviera en marcha
 
 const pausaDe = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
-const ir = id => {
+const ir = (id, atras = false) => {
   if (actual === 'rocola') apagar();
+  if (actual === 'carta' && id !== 'carta' && !completa) { turno++; guardarPluma(); }   // se fue a mitad de la carta
+  if (atras && id === 'regalo') $('regalo').classList.remove('suelta');
+  if (atras && (id === 'regalo' || id === 'sobre')) $('sob').classList.remove('roto');
+  if (!atras) try { history[actual && actual !== 'espera' ? 'pushState' : 'replaceState']({ id }, ''); } catch (_) {}
+  if (!atras) camino.push(id); else camino.pop();
   actual = id;
+  document.body.classList.toggle('rapida', atras);
   for (const s of document.querySelectorAll('.escena')) s.classList.toggle('ver', s.id === id);
   document.body.classList.toggle('final', id === 'fin' || id === 'motivo');
   document.body.classList.toggle('galeria', id === 'ella' || id === 'juntos');
+  $('atras').classList.toggle('on', camino.length > 1 && id !== 'regalo' && id !== 'espera');
   if (galerias[id]) galerias[id].entrar();
   if (id === 'fin') entrarAlCierre();
   if (id === 'motivo') { leerNota(); if (quieto) cielo(0); }
 };
+/* Regresar: con el botón de arriba o con el gesto de atrás del celular */
+const camino = [];
+const regresar = () => { if (camino.length > 1 && actual !== 'regalo') ir(camino[camino.length - 2], true); };
 
 /* ---------- Música ----------
    Si existe fondo.mp3 junto a esta página, suena esa. Si no, un piano original. */
@@ -304,14 +330,14 @@ if (!quieto) requestAnimationFrame(cuadro);
 $('abrir').onclick = async () => {
   if ($('regalo').classList.contains('suelta')) return;
   const c = ciclo; $('regalo').classList.add('suelta');
-  await pausaDe(1450); if (c === ciclo) ir('sobre');
+  await pausaDe(1450); if (c === ciclo && actual === 'regalo') ir('sobre');
 };
 $('sob').onclick = async () => {
   if ($('sob').classList.contains('roto')) return;
   const c = ciclo, r = $('sob').getBoundingClientRect(); $('sob').classList.add('roto');
   destello(r.left + r.width / 2, r.top + r.height * .57, 34);
-  await pausaDe(2400); if (c !== ciclo) return; ir('carta');
-  await pausaDe(1500); if (c === ciclo) escribir();
+  await pausaDe(2400); if (c !== ciclo || actual !== 'sobre') return; ir('carta');
+  await pausaDe(1500); if (c === ciclo && actual === 'carta' && !completa) escribir();
 };
 
 /* ---------- Carta ---------- */
@@ -342,6 +368,7 @@ const terminar = () => {
 };
 const escribir = async () => {
   const yo = ++turno; if (quieto) return terminar();
+  letras.forEach(i => i.classList.remove('s')); papel.scrollTop = 0;
   let previo; punta.hidden = false;
   for (const [n, i] of letras.entries()) {
     while (detenida && yo === turno) await pausaDe(120);
@@ -464,15 +491,15 @@ $('escribir').addEventListener('click', e => { if (e.target === $('escribir')) $
 
 /* ---------- El mapa ----------
    l: lado del nombre (i izquierda, d derecha). Las fotos salen de las galerías, por su location */
-const LUGARES = [{"n": "Cartagena", "x": 37.12, "y": 25.92, "l": "d"}, {"n": "Coveñas", "x": 34.47, "y": 36.78, "l": "i"}, {"n": "Mompox", "x": 50.97, "y": 38.55, "l": "d"}, {"n": "Medellín", "x": 35.78, "y": 71.49, "l": "i"}, {"n": "Guatapé", "x": 42.37, "y": 71.6, "l": "d"}, {"n": "Tunja", "x": 64.91, "y": 79.29, "l": "d"}];
+const LUGARES = [{"n": "Cartagena", "m": "cartagena", "x": 37.12, "y": 25.92, "l": "d"}, {"n": "Coveñas", "m": "covenas", "x": 34.47, "y": 36.78, "l": "i"}, {"n": "Mompox", "m": "mompox", "x": 50.97, "y": 38.55, "l": "d"}, {"n": "Medellín", "m": "medellin", "x": 35.78, "y": 71.49, "l": "i"}, {"n": "Guatapé", "m": "guatape", "x": 42.37, "y": 71.6, "l": "d"}, {"n": "Tunja", "m": "tunja", "x": 64.91, "y": 79.29, "l": "d"}, { n: "Otros momentos", m: "otros", x: 3, y: 91, l: "d", otros: true }];
 const conocidos = new Set();
 LUGARES.forEach(l => {
-  const fotos = [...FOTOS_ELLA, ...FOTOS_JUNTOS].filter(f => f.src && f.location === l.n); if (!fotos.length) return;
-  const b = document.createElement('button'); b.className = 'pin ' + l.l; b.style.cssText = `left:${l.x}%;top:${l.y}%`; b.textContent = l.n;
+  const fotos = [...FOTOS_ELLA, ...FOTOS_JUNTOS, ...FOTOS_MAPA].filter(f => f.src && (l.otros ? !LUGARES.some(m => m.n === f.location) : f.location === l.n)); if (!fotos.length) return;
+  const b = document.createElement('button'); b.className = 'pin ' + l.l + (l.otros ? ' otros' : ''); b.style.cssText = `left:${l.x}%;top:${l.y}%`; { const m = new Image(), t = document.createElement('span'); m.src = `fotos/mini-${l.m}.webp`; m.alt = ''; t.textContent = l.n; const c = document.createElement('small'); c.textContent = fotos.length === 1 ? '1 foto' : fotos.length + ' fotos'; t.append(c); b.append(m, t); }
   b.setAttribute('aria-label', `Ver ${fotos.length === 1 ? 'la foto' : 'las fotos'} de ${l.n}`);
   b.onclick = () => {
     b.classList.add('visto'); conocidos.add(l.n); const n = document.querySelectorAll('.pin:not(.sigue)').length - conocidos.size;
-    $('lugares').textContent = n > 0 ? (n === 1 ? 'Te falta un lugar' : `Te faltan ${n} lugares`) : 'Solo falta el próximo';
+    $('lugares').textContent = n > 0 ? (n === 1 ? 'Te falta uno por ver' : `Te faltan ${n} por ver`) : 'Solo falta el próximo';
     abierta = { llevar() {} }; rollo.replaceChildren(...fotos.map((f, i) => { const v = document.createElement('figure'); v.append(contenido(f, i, true), leyenda(f)); return v; }));
     visor.showModal(); llevarV(0, 'auto'); flechasV();
   };
@@ -575,13 +602,13 @@ anotar();
 $('tNota').textContent = NOTA_TITULO;
 NOTA.forEach((t, n) => { const p = document.createElement('p'); p.textContent = t; if (n === NOTA.length - 1) p.className = 'f'; $('razon').append(p); });
 /* Cada párrafo aparece a ritmo de lectura y la hoja baja sola, salvo que ella la mueva */
-let aMano = false;
+let aMano = false, lectura = 0;
 for (const n of ['pointerdown', 'wheel', 'keydown']) $('hojita').addEventListener(n, () => { aMano = true; }, { passive: true });
 const leerNota = async () => {
-  const c = ciclo, hoja = $('hojita'), ps = [...$('razon').children];
+  const c = ++lectura, hoja = $('hojita'), ps = [...$('razon').children];
   aMano = false; hoja.scrollTop = 0; ps.forEach(p => p.classList.remove('s')); await pausaDe(1100);
   for (const p of ps) {
-    if (c !== ciclo) return; p.classList.add('s');
+    if (c !== lectura) return; p.classList.add('s');
     const abajo = p.offsetTop + p.offsetHeight + 34 - hoja.clientHeight;
     if (!aMano && abajo > hoja.scrollTop) hoja.scrollTo({ top: abajo, behavior: suave() });
     await pausaDe(900 + p.textContent.length * 38);
@@ -589,6 +616,15 @@ const leerNota = async () => {
 };
 $('aNota').onclick = () => ir('motivo');
 $('responder').onclick = () => escribirle('Cuéntame qué sentiste', 'Lo que te nazca', t => `Jesús, ya leí tu carta.\n\n${t}`);
+
+/* ---------- Regresar ---------- */
+$('atras').onclick = () => { try { if (history.state && history.state.id === actual) return history.back(); } catch (_) {} regresar(); };
+addEventListener('popstate', e => {
+  const d = [...document.querySelectorAll('dialog[open]')].pop();
+  if (d) d.close();                       // primero cierra lo que esté abierto encima
+  if (d || actual === 'regalo') { if (actual !== 'regalo') try { history.pushState({ id: actual }, ''); } catch (_) {} return; }
+  if (e.state && e.state.id === camino[camino.length - 2]) regresar();
+});
 
 /* ---------- Volver a abrirla ---------- */
 $('otra').onclick = e => {
@@ -599,24 +635,28 @@ $('otra').onclick = e => {
   letras.forEach(i => i.classList.remove('s')); guardarPluma(); $('pausa').textContent = 'Pausar';
   $('regalo').classList.remove('suelta'); $('sob').classList.remove('roto'); $('mitad').className = '';
   $('trazo').setAttribute('points', ''); $('pista').textContent = PISTA; corazon.setAttribute('aria-label', 'Un corazón a medio dibujar');
-  $('pausa').hidden = $('toda').hidden = false; $('aFotos').hidden = true; papel.scrollTop = 0; avance(0);
+  $('pausa').hidden = $('toda').hidden = false; $('aFotos').hidden = true; papel.scrollTop = 0; avance(0); lectura++; camino.length = 0;
   for (const g of Object.values(galerias)) g.reiniciar();
   document.querySelectorAll('#libros button').forEach(b => b.classList.remove('sale', 'leido')); $('lee').textContent = LEE;
   void document.body.offsetWidth; document.body.classList.remove('quieta');
-  conocidos.clear(); document.querySelectorAll('.pin').forEach(b => b.classList.remove('visto')); $('lugares').textContent = 'Toca cada lugar';
+  conocidos.clear(); document.querySelectorAll('.pin').forEach(b => b.classList.remove('visto')); $('lugares').textContent = 'Toca cada foto para ver más';
   ir('regalo');
 };
 
 /* ---------- Medianoche ---------- */
 const doce = $('doce'), nueva = Date.parse(ANIO_NUEVO), pruebaDoce = previa && location.search.includes('medianoche=1');
-const lasDoce = () => {
+DESEOS.forEach(t => { const p = document.createElement('p'); p.textContent = t; $('deseos').append(p); });
+$('aDeseos').onclick = () => lasDoce(false);
+const lasDoce = (enPunto = true) => {
+  if (doce.open) return;
+  $('dHora').textContent = enPunto ? 'Son las doce' : 'De mí para ti'; $('seguir').textContent = enPunto ? 'Seguir donde iba' : 'Guardar la nota'; doce.scrollTop = 0;
   medianoche = true; const escribiendo = !detenida; detenida = true;          // la carta espera
   limpiarLienzo(); doce.prepend(lienzo); doce.showModal(); medir(); const t = performance.now(); inicioFin = t; proxChispa = t + 200; proxFugaz = t + 2500; if (quieto) cielo(0); else fugaz(true);
   doce.addEventListener('close', () => { medianoche = false; $('noche').after(lienzo); limpiarLienzo(); medir(); if (escribiendo) detenida = false; if (quieto && (actual === 'fin' || actual === 'motivo')) cielo(0); }, { once: true });
 };
 $('seguir').onclick = () => doce.close();
 const abrio = Date.now();
-if (pruebaDoce) setTimeout(lasDoce, 8000);
+if (pruebaDoce) setTimeout(() => lasDoce(), 8000);
 else if (abrio < nueva) { const r = setInterval(() => { if (Date.now() >= nueva) { clearInterval(r); if (Date.now() - nueva < 36e5) lasDoce(); } }, 500); }
 
 /* ---------- Carta programada ---------- */
